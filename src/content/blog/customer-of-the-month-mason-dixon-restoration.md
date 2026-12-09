@@ -5,7 +5,7 @@ description: "Mason Dixon Restoration handles fire, water and storm damage resto
 excerpt: "Reliable Work When It Matters Most This month, we’re proud to recognize Mason Dixon Restoration as our Customer of the Month. Known across Maryland for their steady, professional approach, their team handles everything from emergency restoration to full rebuilds with a level of organization that stands out right away. When the job calls for precision…"
 pubDate: 2026-03-17T15:14:28
 updatedDate: 2026-03-17T15:14:30
-category: dumpster-tips
+category: customer-of-the-month
 heroImage: ../../assets/uploads/2026/03/Untitled-Project-1920w-e1773774752315.webp
 ---
 ## Reliable Work When It Matters Most

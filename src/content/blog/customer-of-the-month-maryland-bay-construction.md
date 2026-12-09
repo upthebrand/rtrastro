@@ -5,7 +5,7 @@ description: "Maryland Bay Construction handles commercial renovations, restorat
 excerpt: "A Reliable Partner for Renovation, Restoration, and Repair This month, we’re proud to highlight Maryland Bay Construction as our Customer of the Month. From full-scale renovations to day-to-day repair work, their team brings a flexible, experienced approach to every job, and it shows. Whether the project is residential, commercial, or government-funded, they show up with a…"
 pubDate: 2025-12-23T11:46:46
 updatedDate: 2025-12-23T16:05:53
-category: dumpster-tips
+category: customer-of-the-month
 heroImage: ../../assets/uploads/2025/12/Residential-Construction-Baltimore-MD-Maryland-Bay-Construction-LLC-09.webp
 ---
 ## A Reliable Partner for Renovation, Restoration, and Repair

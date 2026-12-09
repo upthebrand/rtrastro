@@ -1,7 +1,7 @@
 # Roger That Roll Off — Astro + Tailwind
 
 Static rebuild of the WordPress/Kadence site at https://rogerthatrolloff.com.
-Every URL from the WordPress site is preserved (trailing slashes included), so no redirects are needed at cutover.
+Every URL from the WordPress site is preserved (trailing slashes included), except two Customer of the Month posts moved out of Dumpster Tips; `public/_redirects` 301s those. `netlify/edge-functions/noindex-staging.ts` sends `X-Robots-Tag: noindex` on any `*.netlify.app` host.
 
 ```bash
 npm install
@@ -90,7 +90,7 @@ The faithful clone of the WordPress design is kept at `../RtR-clone-baseline`. T
 More content notes:
 
 - 20 and 30 yard pages said “We’ll pick up the 15 yard dumpster” in the ordering steps; now the right size.
-- “Customer of the Month: Mason Dixon Restoration” is filed under Dumpster Tips on the live site (and its URL contains `dumpster-tips`). Left as is to keep the URL; move it and add a redirect if you want it under Customer of the Month.
+- “Customer of the Month: Mason Dixon Restoration” and “… Maryland Bay Construction” were filed under Dumpster Tips on the live site. Both now sit under Customer of the Month; the old `/roll-off-blog/dumpster-tips/…` URLs 301 via `public/_redirects`.
 
 ## SEO content and structured data
 

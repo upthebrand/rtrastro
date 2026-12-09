@@ -15,12 +15,14 @@ interface Props {
   heading?: string;
   body?: string;
   image?: { src: string; alt: string } | null;
+  /** Short trust callout under the intro copy (e.g. county registration) */
+  callout?: { title: string; body: string } | null;
   features?: Feature[];
   tone?: 'navy' | 'indigo';
   id?: string;
 }
 
-const { eyebrow, heading, body, image, features = [], tone = 'navy', id } = Astro.props;
+const { eyebrow, heading, body, image, callout, features = [], tone = 'navy', id } = Astro.props;
 
 function iconFor(title: string) {
   const t = title.toLowerCase();
@@ -44,6 +46,17 @@ const hasIntro = Boolean(heading || body);
             {eyebrow && <p class="eyebrow mb-3">{eyebrow}</p>}
             {heading && <h2 class="display-lg">{heading}</h2>}
             {body && <div class="rich mt-6 text-[17px] text-white/90" set:html={body} />}
+            {callout && (
+              <div class:list={['mt-6 flex gap-4 rounded-2xl bg-white/10 p-5 ring-1 ring-white/15', !image && 'text-left']}>
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-orange text-white">
+                  <Icon name="shield" class="size-6" />
+                </span>
+                <div>
+                  <p class="font-display text-[1.3rem] font-bold uppercase leading-tight">{callout.title}</p>
+                  <div class="rich mt-1 text-[15px] text-white/85" set:html={callout.body} />
+                </div>
+              </div>
+            )}
           </div>
           {image && (
             <div class="relative">

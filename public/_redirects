@@ -1,0 +1,5 @@
+# Netlify redirects (https://docs.netlify.com/routing/redirects/)
+
+# Customer of the Month posts that were filed under Dumpster Tips on WordPress
+/roll-off-blog/dumpster-tips/customer-of-the-month-mason-dixon-restoration/    /roll-off-blog/customer-of-the-month/customer-of-the-month-mason-dixon-restoration/    301
+/roll-off-blog/dumpster-tips/customer-of-the-month-maryland-bay-construction/  /roll-off-blog/customer-of-the-month/customer-of-the-month-maryland-bay-construction/  301

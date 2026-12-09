@@ -131,7 +131,21 @@ export function siteGraph({ logoUrl, imageUrl }: { logoUrl: string; imageUrl: st
         areaServed: 'US-MD',
         availableLanguage: 'English',
       },
-      knowsAbout: ['Roll-off dumpster rental', 'Construction debris removal', 'Home cleanouts', 'Roofing debris disposal', 'Yard waste removal'],
+      // Hybrid: plain service terms, entity-linked topics, and the county
+      // registration/inspection compliance that sets the fleet apart.
+      knowsAbout: [
+        'Roll-off dumpster rental',
+        { '@type': 'Thing', name: 'Dumpster', sameAs: 'https://en.wikipedia.org/wiki/Dumpster' },
+        { '@type': 'Thing', name: 'Construction waste', sameAs: 'https://en.wikipedia.org/wiki/Construction_waste' },
+        'Construction debris removal',
+        'Home cleanouts',
+        'Roofing debris disposal',
+        'Yard waste removal',
+        'Baltimore County roll-off container registration and inspection',
+        'Harford County roll-off container registration and inspection',
+        { '@type': 'AdministrativeArea', name: 'Baltimore County, Maryland', sameAs: 'https://en.wikipedia.org/wiki/Baltimore_County,_Maryland' },
+        { '@type': 'AdministrativeArea', name: 'Harford County, Maryland', sameAs: 'https://en.wikipedia.org/wiki/Harford_County,_Maryland' },
+      ],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Roll-off dumpster rentals',

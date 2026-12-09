@@ -8,7 +8,7 @@ export type AreaSection =
   | { type: 'hero'; h1: string; subheading: string | null; body: string; image: Img }
   | { type: 'sizes'; eyebrow?: string | null; heading: string }
   | { type: 'partner'; eyebrow?: string | null; name: string; body: string; url: string; bg: string | null }
-  | { type: 'local'; heading: string; subheading: string; body: string; image: Img }
+  | { type: 'local'; heading: string; subheading: string; body: string; image: Img; callout?: { title: string; body: string } }
   | { type: 'features'; items: { title: string; html: string }[] }
   | { type: 'rich'; eyebrow?: string | null; heading: string; html: string }
   | { type: 'reviews'; heading: string }
