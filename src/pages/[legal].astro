@@ -1,0 +1,30 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/sections/PageHero.astro';
+
+// /privacy-policy/ and /terms-conditions/
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('legal');
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+const legalImages = {
+  'terms-conditions': { src: '2026/10/IMG_2215.jpeg', alt: 'The rental notice on the side of a Roger That Roll-Off dumpster' },
+  'privacy-policy': { src: '2026/10/image7.jpeg', alt: 'A Roger That Roll-Off dumpster on a residential street' },
+};
+---
+
+<BaseLayout title={page.data.seoTitle ?? page.data.title} description={page.data.description}>
+  <PageHero title={page.data.title} crumbs={[{ label: page.data.title }]} image={legalImages[page.id as keyof typeof legalImages]} actions={false} facts={false} compact />
+  <section class="section bg-navy">
+    <div class="container-site max-w-3xl">
+      <div class="card on-light prose max-w-none p-6 md:p-12 prose-headings:font-display prose-headings:text-ink prose-p:text-slate prose-a:text-indigo prose-li:text-slate">
+        <Content />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+/**
+ * Social proof: the Google rating (linked to the reviews on Google Maps) and,
+ * optionally, the BBB rating. Figures live in src/data/site.ts.
+ */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+interface Props {
+  /** also show the BBB rating */
+  bbb?: boolean;
+  /** text colour for the background it sits on */
+  tone?: 'on-dark' | 'on-light';
+  class?: string;
+}
+const { bbb = false, tone = 'on-dark', class: cls } = Astro.props;
+const { google } = site;
+const link = tone === 'on-dark' ? 'text-white hover:text-white/80' : 'text-ink hover:text-orange-700';
+---
+
+<p class:list={['flex flex-wrap items-center gap-x-4 gap-y-2 text-sm', cls]}>
+  <a href={google.reviewsUrl} target="_blank" rel="noopener" class:list={['inline-flex items-center gap-2', link]}>
+    <Icon name="google" class:list={['size-4', tone === 'on-dark' ? 'text-white' : 'text-[#4285f4]']} />
+    <span class="font-bold">{google.rating}</span>
+    <span class="flex text-star" role="img" aria-label={`${google.rating} out of 5 stars`}>
+      {Array.from({ length: 5 }).map(() => <Icon name="star" class="size-4" />)}
+    </span>
+    <span class="underline decoration-1 underline-offset-4">{google.count} Google reviews</span>
+  </a>
+  {
+    bbb && (
+      <a href={site.bbb.url} target="_blank" rel="noopener" class:list={['inline-flex items-center gap-2', link]}>
+        <span class:list={['grid h-6 min-w-8 place-items-center rounded px-1 text-xs font-extrabold', tone === 'on-dark' ? 'bg-white text-ink' : 'bg-ink text-white']}>{site.bbb.rating}</span>
+        <span class="underline decoration-1 underline-offset-4">BBB rating</span>
+      </a>
+    )
+  }
+</p>

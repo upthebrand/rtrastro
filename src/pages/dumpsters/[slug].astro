@@ -1,0 +1,226 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import SizeCards from '../../components/sections/SizeCards.astro';
+import IntroFeatures from '../../components/sections/IntroFeatures.astro';
+import HowItWorks from '../../components/sections/HowItWorks.astro';
+import Pricing from '../../components/sections/Pricing.astro';
+import Reviews from '../../components/sections/Reviews.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import ActionStrip from '../../components/sections/ActionStrip.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import Img from '../../components/Img.astro';
+import { dumpsterPages, ogKey, type DumpsterSection } from '../../lib/pages';
+import Faq from '../../components/sections/Faq.astro';
+import { sizeBySlug } from '../../data/sizes';
+import { files as imageFiles, upload } from '../../lib/images';
+import { getImage } from 'astro:assets';
+import { abs, ids, sizeProductNode, serviceNode } from '../../lib/schema';
+
+export const getStaticPaths = (() => dumpsterPages.map((page) => ({ params: { slug: page.slug }, props: { page } }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const size = sizeBySlug[page.slug];
+
+type Of<T extends DumpsterSection['type']> = Extract<DumpsterSection, { type: T }>;
+const find = <T extends DumpsterSection['type']>(type: T) => page.sections.find((s) => s.type === type) as Of<T> | undefined;
+
+const hero = find('hero')!;
+const projects = find('projects');
+const steps = find('steps');
+const why = find('why');
+const sizesSection = find('sizes');
+const different = find('different');
+const features = find('features');
+const pricing = find('pricing');
+
+/** "<strong>Label</strong>: text" or "Label: text" → { title, html } */
+const split = (html: string) => {
+  const m = html.match(/^<strong>(.*?):?<\/strong>\s*:?\s*([\s\S]*)$/) ?? html.match(/^([^:<]{3,60}):\s*([\s\S]*)$/);
+  return m ? { title: m[1].replace(/&amp;/g, '&'), html: m[2] } : { title: '', html };
+};
+const stepItems = steps?.items.filter((s) => s.html.trim()) ?? [];
+// Size pages: link each project to the matching project-type guide
+const projectPages = {
+  residential: { href: '/dumpsters/residential-dumpster-rentals/', label: 'Residential dumpster rentals' },
+  commercial: { href: '/dumpsters/commercial-dumpster-rentals/', label: 'Commercial dumpster rentals' },
+  construction: { href: '/dumpsters/construction-dumpster-rentals/', label: 'Construction dumpster rentals' },
+};
+const projectType: Record<string, keyof typeof projectPages> = {
+  'Garage or basement cleanout': 'residential',
+  'One-room remodel': 'residential',
+  'Moving or downsizing': 'residential',
+  'Kitchen and bath remodel': 'residential',
+  'Whole-house cleanout': 'residential',
+  'Small roof tear-off': 'construction',
+  'Mid-size roof': 'construction',
+  'Large roof': 'construction',
+  'Siding and window replacement': 'construction',
+  'Major renovation': 'construction',
+  'Additions and new construction': 'construction',
+  'Office or storage unit cleanout': 'commercial',
+  'Commercial cleanout': 'commercial',
+};
+const articles = page.sections.filter((s): s is Of<'article'> => s.type === 'article');
+const faq = find('faq');
+
+const og = ogKey(page.meta.ogImage);
+const ogImage = og && imageFiles[`/src/assets/uploads/${og}`] ? og : size?.image;
+
+// Structured data: a size page is about a dumpster offered for rent; a project-type page is about a service.
+const url = abs(`/dumpsters/${page.slug}/`);
+const plain = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+const mainEntity = size ? ids.product(size.href) : ids.service(url);
+const entity = size
+  ? sizeProductNode(size, abs((await getImage({ src: upload(size.image), width: 1200, format: 'jpg' })).src))
+  : serviceNode({ url, name: page.title, serviceType: page.title.replace(/s$/, ''), description: plain(hero.body).split(/(?<=\.)\s/).slice(0, 2).join(' ') });
+---
+
+<BaseLayout title={page.meta.title} description={page.meta.description} ogImage={ogImage} schema={[entity]} mainEntity={mainEntity} pageType={size ? 'ItemPage' : 'WebPage'}>
+  <PageHero title={hero.h1} subtitle={hero.subheading} body={hero.body} image={size ? undefined : hero.image} crumbs={[{ label: 'Dumpsters', href: '/dumpsters/' }, { label: page.title }]} actions={!size}>
+    {
+      size && (
+        <div slot="aside" class="overflow-hidden rounded-2xl bg-white text-ink shadow-lift">
+          <Img src={size.image} alt={size.imageAlt} class="aspect-[16/9] w-full object-cover" loading="eager" fetchpriority="high" widths={[500, 800, 1100]} sizes="(min-width: 1024px) 520px, 100vw" />
+          <div class="p-6">
+            <div class="flex items-end justify-between gap-4">
+              <p class="font-display text-4xl font-extrabold uppercase leading-none text-indigo">{size.yards} Yard</p>
+              <p class="text-right leading-none">
+                <span class="block text-[11px] font-semibold uppercase tracking-wider text-muted">Starting at</span>
+                <span class="font-display text-5xl font-extrabold text-orange">${size.price}</span>
+              </p>
+            </div>
+            <dl class="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line text-sm">
+              <div class="bg-mist p-3"><dt class="text-xs text-muted">Weight included</dt><dd class="font-semibold">{size.tons} tons</dd></div>
+              <div class="bg-mist p-3"><dt class="text-xs text-muted">Rental period</dt><dd class="font-semibold">14 days</dd></div>
+              <div class="bg-mist p-3"><dt class="text-xs text-muted">Dimensions</dt><dd class="font-semibold">{size.dimsShort}</dd></div>
+              <div class="bg-mist p-3"><dt class="text-xs text-muted">Holds about</dt><dd class="font-semibold">{size.loads}</dd></div>
+            </dl>
+            <div class="mt-5 grid gap-2.5 sm:grid-cols-2">
+              <Button action="order" size="lg" class="w-full">
+                <Icon name="truck" class="size-5" /> Order Online
+              </Button>
+              <Button action="quote" quoteSize={size.yards} variant="outline" size="lg" class="w-full">
+                Get a quote
+              </Button>
+            </div>
+          </div>
+        </div>
+      )
+    }
+  </PageHero>
+
+  {
+    projects && (
+      <section class="section bg-navy">
+        <div class="container-site">
+          <div class="max-w-2xl">
+            <p class="eyebrow mb-3">{size ? `Is a ${size.yards} yard right for you?` : 'Common projects'}</p>
+            <h2 class="display-lg">{projects.heading}</h2>
+          </div>
+          <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.items.map((item) => {
+              const p = split(item);
+              return (
+                <li class="card on-light p-6">
+                  <Icon name="check" class="size-6 rounded-full bg-orange p-1 text-white" />
+                  {p.title && <h3 class="mt-4 font-display text-[1.45rem] font-bold uppercase leading-tight text-indigo">{p.title}</h3>}
+                  <p class="rich mt-2 text-[15px] text-slate" set:html={p.html} />
+                  {size && projectType[p.title] && (
+                    <a href={projectPages[projectType[p.title]].href} class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-indigo hover:text-orange-700">
+                      {projectPages[projectType[p.title]].label} <Icon name="arrow" class="size-4" />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {projects.notes.map((n) => (
+            <p class="rich mt-6 flex gap-3 rounded-2xl bg-indigo p-5 text-[16px]">
+              <Icon name="info" class="mt-1 size-5 shrink-0 text-orange" />
+              <span set:html={n.replace(/^Note:\s*/, '<strong>Good to know:</strong> ')} />
+            </p>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    why && (
+      <section class="section bg-navy pt-0 md:pt-0">
+        <div class="container-site">
+        <div class="grid items-center gap-10 rounded-3xl bg-orange p-6 md:p-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+          <div>
+            <p class="eyebrow mb-3">Why this size</p>
+            <h2 class="display-lg">{why.heading}</h2>
+            <ul class="mt-8 grid gap-5">
+              {why.items.map((item) => {
+                const p = split(item);
+                return (
+                  <li class="flex gap-4">
+                    <span class="mt-1 grid size-8 shrink-0 place-items-center rounded-lg bg-white text-orange">
+                      <Icon name="check" class="size-4" />
+                    </span>
+                    <div>
+                      {p.title && <h3 class="font-sans text-lg font-semibold">{p.title}</h3>}
+                      <p class="rich mt-1 text-[16px] text-white" set:html={p.html} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          {why.image && (
+            <Img src={why.image.src} alt={why.image.alt} class="aspect-[4/3] w-full rounded-2xl object-cover shadow-lift" widths={[500, 800]} sizes="(min-width: 1024px) 520px, 100vw" />
+          )}
+        </div>
+        </div>
+      </section>
+    )
+  }
+
+  {projects && <ActionStrip size={size} heading={size ? `Book your ${size.yards} yard dumpster` : undefined} />}
+
+  {
+    articles.map((a, i) => (
+      <>
+      <section id={a.id} class:list={['section scroll-mt-28', i % 2 ? 'bg-indigo' : 'bg-navy']}>
+        <div class="container-site grid gap-8 *:min-w-0 lg:grid-cols-[0.75fr_1.6fr] lg:gap-14">
+          <div class="lg:sticky lg:top-28 lg:self-start">
+            {a.eyebrow && <p class="eyebrow mb-3">{a.eyebrow}</p>}
+            <h2 class:list={[a.heading.length > 34 ? 'display-md' : 'display-lg']}>{a.heading}</h2>
+          </div>
+          <div
+            class="card on-light guide prose max-w-none p-6 text-[17px] max-[400px]:p-4 max-sm:prose-table:text-[14px] max-sm:prose-th:px-1.5 max-sm:prose-td:px-1.5 md:p-10 prose-headings:font-display prose-headings:uppercase prose-headings:text-ink prose-h3:text-2xl prose-p:text-slate prose-a:text-indigo prose-strong:text-ink prose-li:text-slate prose-th:text-ink prose-td:text-slate"
+            set:html={a.html}
+          />
+        </div>
+      </section>
+      {i % 2 === 1 && i < articles.length - 1 && <ActionStrip size={size} bg={i % 2 ? 'indigo' : 'navy'} />}
+      </>
+    ))
+  }
+
+  {sizesSection && <SizeCards heading={sizesSection.heading} />}
+
+  {
+    (different || features) && (
+      <IntroFeatures eyebrow={different?.eyebrow} heading={different?.heading} body={different?.body} image={different?.image} features={features?.items} />
+    )
+  }
+
+  {stepItems.length > 0 && <HowItWorks eyebrow={steps!.eyebrow} heading={steps!.heading} steps={stepItems} tone={different ? 'indigo' : 'navy'} />}
+
+  {pricing && <Pricing heading={pricing.heading} body={pricing.body} highlight={size?.yards} />}
+
+  <Reviews />
+
+  {faq && <Faq eyebrow={faq.eyebrow} heading={faq.heading} items={faq.items} tone="navy" />}
+
+  {size && <SizeCards heading="Compare other sizes" eyebrow="Need more or less room?" lead="" exclude={size.yards} tone="navy" />}
+
+  <CtaBand eyebrow={size ? `${size.yards} yard dumpster rental` : undefined} />
+</BaseLayout>

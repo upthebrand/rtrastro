@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import SizeCards from '../components/sections/SizeCards.astro';
+import ContactForm from '../components/forms/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import RatingBadge from '../components/RatingBadge.astro';
+import { site } from '../data/site';
+
+const addr = `${site.address.street}, ${site.address.city} ${site.address.region} ${site.address.postalCode}`;
+// Keyless Google Maps embed (the WordPress block used an API key)
+const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(addr)}&z=11&output=embed`;
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}`;
+---
+
+<BaseLayout
+  title="Contact Roger That Roll-Off | Essex, MD | (410) 638-9673"
+  description="Dumpsters from $425. Call (410) 638-9673 Monday to Friday 7 am to 4 pm or Saturday 7 am to noon, or send us a message. 11 Ann Ave, Essex, MD."
+  pageType="ContactPage"
+>
+  <PageHero
+    title="Contact Roger That Roll-Off"
+    subtitle="Call, email or send a message"
+    body="<p>Questions about sizes, pickup times or what can go in the dumpster? Call, email or send a message. Our local team will help you get the right dumpster for your project.</p>"
+    crumbs={[{ label: 'Contact' }]}
+    image={{ src: '2026/10/IMG_7865.jpeg', alt: 'A Roger That Roll-Off truck carrying a dumpster with our phone number on the side' }}
+    actions={false}
+    facts={false}
+    compact
+  />
+
+  <!-- Contact methods -->
+  <section class="relative z-10 -mt-px bg-navy pt-10 md:pt-14">
+    <ul class="container-site grid gap-4 *:min-w-0 md:grid-cols-2 xl:grid-cols-4">
+      <li>
+        <a href={site.phoneHref} class="card group flex h-full items-center gap-4 p-5 transition-shadow hover:shadow-lift">
+          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-orange text-white"><Icon name="phone" class="size-5" /></span>
+          <span>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-muted">Call us</span>
+            <span class="block font-display text-2xl font-bold group-hover:text-orange-700">{site.phoneDisplay}</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href={`mailto:${site.email}`} class="card group flex h-full items-center gap-4 p-5 transition-shadow hover:shadow-lift">
+          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-indigo text-white"><Icon name="mail" class="size-5" /></span>
+          <span class="min-w-0">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-muted">Email</span>
+            <span class="block font-semibold [overflow-wrap:anywhere] group-hover:text-orange-700">{site.email}</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href={directions} target="_blank" rel="noopener" class="card group flex h-full items-center gap-4 p-5 transition-shadow hover:shadow-lift">
+          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-indigo text-white"><Icon name="pin" class="size-5" /></span>
+          <span>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-muted">Address</span>
+            <address class="font-semibold not-italic group-hover:text-orange-700">{addr}</address>
+          </span>
+        </a>
+      </li>
+      <li>
+        <div class="card flex h-full items-center gap-4 p-5">
+          <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-indigo text-white"><Icon name="clock" class="size-5" /></span>
+          <span>
+            <span class="block text-xs font-semibold uppercase tracking-wider text-muted">Office hours</span>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-3 text-[15px] leading-snug">
+              {site.hours.map((h) => (
+                <>
+                  <dt class="font-semibold">{h.label}</dt>
+                  <dd class="whitespace-nowrap">{h.time}</dd>
+                </>
+              ))}
+            </dl>
+          </span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="bg-navy pb-16 pt-6 md:pb-24">
+    <div class="container-site grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div class="card p-6 md:p-10">
+        <p class="eyebrow mb-3">Locally owned &amp; operated in Baltimore County</p>
+        <h2 class="display-md">Got questions? We’re here to help.</h2>
+        <p class="mb-7 mt-3 text-slate">
+          Our knowledgeable staff will guide you through any local requirements and make sure you get the right dumpster for your project. We look forward to
+          hearing from you!
+        </p>
+        <RatingBadge bbb tone="on-light" class="mb-7" />
+        <ContactForm />
+      </div>
+      <!-- The Google Maps embed pulls in about 500 KB of script, so it only loads as the visitor scrolls near it -->
+      <div data-map={mapSrc} data-title={`Map of ${addr}`} class="relative grid min-h-[360px] w-full place-items-center overflow-hidden rounded-2xl bg-indigo/10 shadow-card">
+        <a href={site.google.mapsUrl} target="_blank" rel="noopener" class="px-6 text-center font-semibold text-ink underline underline-offset-2">Open {addr} in Google Maps</a>
+      </div>
+    </div>
+  </section>
+
+  <SizeCards heading="Order a dumpster rental today" tone="navy" />
+</BaseLayout>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-map]');
+  if (box) {
+    const load = () => {
+      const f = document.createElement('iframe');
+      f.src = box.dataset.map!;
+      f.title = box.dataset.title!;
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.className = 'absolute inset-0 size-full border-0';
+      box.append(f);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          load();
+        }
+      }, { rootMargin: '300px' });
+      io.observe(box);
+    } else load();
+  }
+</script>

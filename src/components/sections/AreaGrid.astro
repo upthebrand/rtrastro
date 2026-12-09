@@ -1,0 +1,53 @@
+---
+import Img from '../Img.astro';
+import Icon from '../Icon.astro';
+import { areaBySlug } from '../../data/areas';
+
+interface Props {
+  slugs: string[];
+  /** cards: photo cards; chips: compact link pills */
+  variant?: 'cards' | 'chips';
+  class?: string;
+}
+const { slugs, variant = 'cards', class: className } = Astro.props;
+const cards = slugs.map((s) => areaBySlug[s]).filter(Boolean);
+---
+
+{
+  variant === 'chips' ? (
+    <ul class:list={['flex flex-wrap gap-2.5', className]}>
+      {cards.map((a) => (
+        <li>
+          <a
+            href={`/service-areas/${a.slug}/`}
+            class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[15px] font-medium text-ink shadow-card transition-colors hover:bg-orange hover:text-white"
+          >
+            <Icon name="pin" class="size-4 text-orange" />
+            {a.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <ul class:list={['grid gap-5 sm:grid-cols-2 lg:grid-cols-3', className]}>
+      {cards.map((a) => (
+        <li>
+          <a href={`/service-areas/${a.slug}/`} class="card group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lift">
+            <span class="relative block overflow-hidden">
+              <Img src={a.image} alt={a.alt} class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" widths={[400, 700]} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" />
+            </span>
+            <span class="flex flex-1 flex-col p-5">
+              <span class="flex items-center justify-between gap-3">
+                <span class="font-display text-2xl font-bold uppercase leading-none text-indigo">{a.name}</span>
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-mist text-ink transition-colors group-hover:bg-orange group-hover:text-white">
+                  <Icon name="arrow" class="size-4" />
+                </span>
+              </span>
+              <span class="mt-2 text-[15px] text-slate">{a.blurb}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

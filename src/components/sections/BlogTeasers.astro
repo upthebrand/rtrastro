@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from '../Icon.astro';
+import PostCard from '../PostCard.astro';
+
+interface Props {
+  heading?: string;
+  eyebrow?: string;
+  count?: number;
+  exclude?: string;
+  tone?: 'navy' | 'indigo' | 'blue';
+}
+const { heading = 'From the Roll-Off Blog', eyebrow = 'Tips & local stories', count = 3, exclude, tone = 'blue' } = Astro.props;
+const posts = (await getCollection('blog', (p) => p.id !== exclude)).sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, count);
+---
+
+<section class:list={['section', tone === 'blue' ? 'bg-blue' : tone === 'indigo' ? 'bg-indigo' : 'bg-navy']}>
+  <div class="container-site">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="eyebrow mb-3">{eyebrow}</p>
+        <h2 class="display-lg">{heading}</h2>
+      </div>
+      <a href="/roll-off-blog/" class="inline-flex items-center gap-1.5 font-semibold text-white hover:underline">
+        All articles <Icon name="arrow" class="size-4" />
+      </a>
+    </div>
+    <div class="mt-10 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((p) => <PostCard post={p} as="h3" />)}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,34 @@
+---
+import Field from './Field.astro';
+import { forms } from '../../data/site';
+
+interface Props {
+  /** "contact" (name/email/phone/subject/message) or "question" (FAQ page, no subject) */
+  variant?: 'contact' | 'question';
+}
+const { variant = 'contact' } = Astro.props;
+---
+
+<form method="post" action={forms.endpoint || undefined} data-site-form={variant} data-success="/thank-you-quote/" class="grid gap-4">
+  <input type="hidden" name="_form" value={variant === 'contact' ? 'Contact' : 'FAQ Question'} />
+  <div class="hidden" aria-hidden="true">
+    <label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <Field name="name" label="Name" required autocomplete="name" />
+    <Field name="email" label="Email" type="email" required autocomplete="email" />
+  </div>
+  <div class:list={['grid gap-4', variant === 'contact' && 'sm:grid-cols-2']}>
+    <Field name="phone" label="Phone" type="tel" autocomplete="tel" inputmode="tel" />
+    {variant === 'contact' && <Field name="subject" label="Subject" />}
+  </div>
+  <Field name="message" label={variant === 'contact' ? 'Message' : 'Your question'} type="textarea" required rows={5} />
+  <button
+    type="submit"
+    class="inline-flex h-12 cursor-pointer items-center justify-center justify-self-start rounded-lg bg-orange px-7 font-semibold text-white transition-colors hover:bg-orange-dark disabled:cursor-wait disabled:opacity-60"
+  >
+    {variant === 'contact' ? 'Send message' : 'Send my question'}
+  </button>
+  <p class="hidden rounded-lg bg-orange-50 p-3 text-sm text-ink" role="status" data-form-status></p>
+</form>

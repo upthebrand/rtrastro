@@ -1,0 +1,90 @@
+---
+/**
+ * Upfront pricing: what every rental includes, and every possible extra
+ * charge (figures from the Terms & Conditions).
+ */
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import { sizes, extraFees } from '../../data/sizes';
+
+interface Props {
+  eyebrow?: string;
+  heading?: string;
+  /** CMS copy (dumpster pages) shown under the heading */
+  body?: string;
+  /** Highlight one size (size pages) */
+  highlight?: number;
+}
+const { eyebrow = 'No surprises', heading = 'Upfront pricing, every fee listed', body, highlight } = Astro.props;
+---
+
+<section class="section texture-stripes bg-ink text-white" id="pricing">
+  <div class="container-site">
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+      <div>
+        <p class="eyebrow mb-3">{eyebrow}</p>
+        <h2 class="display-lg">{heading}</h2>
+        {
+          body ? (
+            <div class="rich lead mt-5" set:html={body} />
+          ) : (
+            <p class="lead mt-5">Your price covers delivery, pickup, disposal up to the weight allowance and 14 days on site. Here’s everything that could ever cost extra.</p>
+          )
+        }
+
+        <ul class="mt-8 grid gap-3">
+          {
+            sizes.map((s) => (
+              <li
+                class:list={[
+                  'grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-xl px-5 py-4 ring-1 ring-inset',
+                  highlight === s.yards ? 'bg-orange text-white ring-orange' : 'bg-white/5 ring-white/10',
+                ]}
+              >
+                <span class="font-display text-2xl font-extrabold uppercase">{s.yards} yd</span>
+                <span class:list={['text-sm', highlight === s.yards ? 'text-white/90' : 'text-white/70']}>
+                  {s.tons} tons + 14 days included
+                </span>
+                <span class="font-display text-3xl font-extrabold">${s.price}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button action="order" size="lg">Order Online</Button>
+          <Button action="quote" variant="outline-light" size="lg">Get a free quote</Button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white p-6 text-ink shadow-lift md:p-8">
+        <h3 class="font-display text-2xl font-bold uppercase">Included with every rental</h3>
+        <ul class="check-list mt-4 grid gap-2.5 text-[15px] sm:grid-cols-2">
+          <li>Delivery &amp; pickup</li>
+          <li>14 days on site</li>
+          <li>Disposal up to your weight allowance</li>
+          <li>Placement where you need it</li>
+        </ul>
+
+        <h3 class="mt-8 border-t border-line pt-6 font-display text-2xl font-bold uppercase">Only if it applies</h3>
+        <dl class="mt-2 divide-y divide-line">
+          {
+            extraFees.map((f) => (
+              <div class="grid grid-cols-[1fr_auto] gap-x-6 gap-y-0.5 py-3.5">
+                <dt class="font-semibold">{f.label}</dt>
+                <dd class="row-span-2 self-center text-right font-display text-xl font-bold">{f.value}</dd>
+                <dd class="text-sm text-slate">{f.note}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="mt-5 flex items-start gap-2 rounded-lg bg-mist p-3.5 text-sm text-slate">
+          <Icon name="info" class="mt-0.5 size-4 shrink-0 text-orange-700" />
+          <span>
+            Not accepted: dirt, propane tanks, wet paint, batteries, drums, hazardous materials, refrigerators, A/C units, fuel tanks and oil. Tires only with our written approval.
+            <a href="/terms-conditions/" class="font-semibold text-ink underline">Full terms</a>
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,73 @@
+---
+import { abs, ids, serviceNode } from '../../lib/schema';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import AreaGrid from '../../components/sections/AreaGrid.astro';
+import SizeCards from '../../components/sections/SizeCards.astro';
+import IntroFeatures from '../../components/sections/IntroFeatures.astro';
+import ActionStrip from '../../components/sections/ActionStrip.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { areaCards } from '../../data/areas';
+import { site } from '../../data/site';
+---
+
+<BaseLayout
+  title="Dumpster Rental Service Areas: Baltimore & Harford County"
+  description="Dumpster rental in Baltimore City, Baltimore County and Harford County: 15 yard $425, 20 yard $525, 30 yard $595. Find your town and order online."
+  ogImage="2025/02/photo-1611316491868-a683302aa917.jpeg"
+  pageType="CollectionPage"
+  mainEntity={ids.service(abs('/service-areas/'))}
+  schema={[serviceNode({ url: abs('/service-areas/'), name: 'Dumpster Rental in Greater Baltimore', serviceType: 'Roll-off dumpster rental', description: 'Roll-off dumpster rental across Baltimore City, Baltimore County and Harford County from a locally owned company in Essex, Maryland.' })]}
+>
+  <PageHero
+    title="Where We Deliver Dumpsters in Greater Baltimore"
+    subtitle="Service Areas"
+    body="<p>Roger That Roll-Off serves most of the Greater Baltimore region. If you’re searching Google for “Dumpster Delivery Near Me” around the Baltimore area you’ve come to the right place.</p><p>Renovating a home or running a commercial project? Our locally owned team has a 15, 20 or 30 yard dumpster that fits. We provide transparent pricing, same or next day deliveries, and a local team that answers the phone.</p>"
+    crumbs={[{ label: 'Service Areas' }]}
+    image={{ src: '2026/10/IMG_9537.jpeg', alt: 'A Roger That Roll-Off dumpster in a townhouse neighborhood' }}
+  />
+
+  <section class="section bg-indigo">
+    <div class="container-site">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <div class="max-w-2xl">
+          <p class="eyebrow mb-3">Where we deliver</p>
+          <h2 class="display-lg">Find your town</h2>
+        </div>
+        <a href="#why-local" class="inline-flex items-center gap-1.5 font-semibold text-white hover:underline">Why choose a local company? <Icon name="arrow" class="size-4" /></a>
+      </div>
+      <AreaGrid slugs={areaCards.map((a) => a.slug)} class="mt-10" />
+
+      <div class="mt-10 flex flex-col items-start justify-between gap-5 rounded-2xl bg-navy p-6 text-white md:flex-row md:items-center md:p-8">
+        <div>
+          <p class="font-display text-2xl font-bold uppercase">Don’t see your town?</p>
+          <p class="mt-1 text-white/75">We also deliver to parts of Howard and Anne Arundel County. Give us a call and we’ll tell you right away.</p>
+        </div>
+        <a href={site.phoneHref} class="inline-flex h-12 shrink-0 items-center gap-2 rounded-lg bg-orange px-6 font-semibold text-white hover:bg-orange-dark">
+          <Icon name="phone" class="size-4" /> {site.phoneDisplay}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <ActionStrip bg="indigo" heading="Ready to order?" />
+
+  <IntroFeatures
+    id="why-local"
+    eyebrow="Why choose a local company?"
+    heading="Locally owned & operated in the Greater Baltimore area"
+    body={`<p>For quick and reliable Dumpster Rental, Roger That Roll-Off is headquartered in Essex MD in Baltimore County. We are not a national franchise, we only service the Baltimore area. That means our entire team lives in and works in and around Baltimore City, Baltimore County, Harford County, Howard County and Anne Arundel County.</p><p>Our team knows these roads, the <a href="https://bmc.maps.arcgis.com/apps/dashboards/95b90bda95ac4dab83daddb8befd2f44" target="_blank" rel="noopener">traffic patterns</a>, and the neighborhoods we deliver in. We offer same and next day rentals and our primary focus is customer service.</p><p>We love being able to service all of our neighbors in Baltimore and surrounding areas. So if you searched “Dumpster Rental Near Me” on your favorite search engine and are in the Greater Baltimore area, give us a try.</p>`}
+    image={{ src: '2025/02/339861432_205933258798797_3455790849148603000_n.jpg', alt: 'A Dumpster from Roger That Roll-Off in front of the Rusty Scupper Restaurant' }}
+    features={[
+      { title: 'On-Time Delivery & Pickup', html: 'We drop off your dumpster right when you need it. We work around your availability for delivery. We’ll pick it up the moment you’re done, so your project stays on schedule.' },
+      { title: 'Flexible Rental Periods', html: 'Keep the dumpster for a few days or a few weeks. Fourteen days are included, and extra days are $10 each. We’ll work around your schedule so you never feel rushed.' },
+      { title: 'Transparent Pricing', html: 'We don’t do surprises or hidden fees. Just upfront, honest pricing. We break down costs clearly so you can budget for your dumpster rental with total confidence.' },
+      { title: 'Environmental Responsibility', html: 'We strictly follow all of Maryland’s rules to keep the Greater Baltimore area clean and safe. Every load goes to a local recycling center or an approved disposal site.' },
+    ]}
+  />
+
+  <SizeCards heading="Start your dumpster rental now" />
+
+  <CtaBand />
+</BaseLayout>

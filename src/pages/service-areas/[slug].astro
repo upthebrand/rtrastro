@@ -1,0 +1,109 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import SizeCards from '../../components/sections/SizeCards.astro';
+import Partner from '../../components/sections/Partner.astro';
+import IntroFeatures from '../../components/sections/IntroFeatures.astro';
+import RichPanel from '../../components/sections/RichPanel.astro';
+import Reviews from '../../components/sections/Reviews.astro';
+import Gallery from '../../components/sections/Gallery.astro';
+import AreaGrid from '../../components/sections/AreaGrid.astro';
+import Faq from '../../components/sections/Faq.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import HowItWorks from '../../components/sections/HowItWorks.astro';
+import ActionStrip from '../../components/sections/ActionStrip.astro';
+import Icon from '../../components/Icon.astro';
+import { areaPages, ogKey, type AreaSection } from '../../lib/pages';
+import { areaByName, areaBySlug } from '../../data/areas';
+import { files as imageFiles } from '../../lib/images';
+import { abs, ids, serviceNode, placesFor } from '../../lib/schema';
+
+export const getStaticPaths = (() => areaPages.map((page) => ({ params: { slug: page.slug }, props: { page } }))) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const name = areaBySlug[page.slug]?.name ?? page.title;
+
+type Of<T extends AreaSection['type']> = Extract<AreaSection, { type: T }>;
+const find = <T extends AreaSection['type']>(type: T) => page.sections.find((s) => s.type === type) as Of<T> | undefined;
+
+const hero = find('hero')!;
+const sizes = find('sizes');
+const local = find('local');
+const features = find('features');
+const rich = find('rich');
+const partner = find('partner');
+const gallery = find('gallery');
+const reviews = find('reviews');
+const faq = find('faq');
+const more = find('more');
+const nearby = find('nearby');
+const cta = find('cta');
+
+// Nearby areas: resolve by the card label (some WordPress links pointed at the wrong city)
+const nearbySlugs = (nearby?.labels ?? []).map((l) => areaByName[l.toLowerCase()]?.slug).filter(Boolean) as string[];
+
+const og = ogKey(page.meta.ogImage);
+---
+
+<BaseLayout
+  title={page.meta.title}
+  description={page.meta.description}
+  ogImage={og && imageFiles[`/src/assets/uploads/${og}`] ? og : undefined}
+  mainEntity={ids.service(abs(`/service-areas/${page.slug}/`))}
+  schema={[
+    serviceNode({
+      url: abs(`/service-areas/${page.slug}/`),
+      name: `Dumpster Rental in ${name}`,
+      serviceType: 'Roll-off dumpster rental',
+      description: page.meta.description,
+      area: placesFor(name),
+    }),
+  ]}
+>
+  <PageHero title={hero.h1} subtitle={hero.subheading} body={hero.body} image={hero.image} crumbs={[{ label: 'Service Areas', href: '/service-areas/' }, { label: name }]} />
+
+  {sizes && <SizeCards heading={sizes.heading} eyebrow={sizes.eyebrow ?? `Dumpster sizes in ${name}`} />}
+
+  {
+    (local || features) && (
+      <IntroFeatures eyebrow={local?.heading} heading={local?.subheading} body={local?.body} image={local?.image} features={features?.items} />
+    )
+  }
+
+  {rich ? <RichPanel eyebrow={rich.eyebrow} heading={rich.heading} html={rich.html} /> : <HowItWorks tone="indigo" />}
+
+  <ActionStrip heading={`Need a dumpster in ${name}?`} bg={rich ? 'navy' : 'indigo'} />
+
+  {partner && <Partner eyebrow={partner.eyebrow} name={partner.name} body={partner.body} url={partner.url} bg={partner.bg} />}
+
+  {gallery && <Gallery heading={gallery.heading} images={gallery.images} />}
+
+  {reviews && <Reviews heading={reviews.heading} eyebrow={`Reviews`} />}
+
+  {reviews && <ActionStrip heading="Join our 5-star customers" />}
+
+  {faq && <Faq heading={faq.heading} eyebrow={faq.eyebrow ?? `${name} FAQ`} items={faq.items} />}
+
+  {
+    more && (
+      <section class:list={['section', faq ? 'bg-indigo' : 'bg-navy']}>
+        <div class="container-site grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-16">
+          <div>
+            {more.eyebrow ? <p class="eyebrow mb-3">{more.eyebrow}</p> : <p class="eyebrow mb-3">Nearby service areas</p>}
+            <h2 class="display-lg">{more.heading}</h2>
+            <div class="rich mt-5 text-[17px] text-white/90" set:html={more.body} />
+          </div>
+          <div>
+            <AreaGrid slugs={nearbySlugs} variant="chips" />
+            <a href="/service-areas/" class="mt-6 inline-flex items-center gap-1.5 font-semibold text-white hover:underline">
+              View all service areas <Icon name="arrow" class="size-4" />
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {cta ? <CtaBand eyebrow={cta.eyebrow ?? `Dumpster rental in ${name}`} heading={cta.heading} body={cta.body} /> : <CtaBand eyebrow={`Dumpster rental in ${name}`} />}
+</BaseLayout>

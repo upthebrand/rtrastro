@@ -1,0 +1,62 @@
+---
+/**
+ * Site button. Three behaviours:
+ *  - href             → normal link
+ *  - action="quote"   → opens the Request-a-Quote dialog (#request-a-quote);
+ *                       `quoteSize` (15 | 20 | 30) pre-selects that size in the form
+ *  - action="order"   → opens the SurvCart booking widget (class "booking-track")
+ */
+interface Props {
+  href?: string;
+  action?: 'quote' | 'order';
+  quoteSize?: 15 | 20 | 30;
+  variant?: 'primary' | 'indigo' | 'dark' | 'outline' | 'light' | 'outline-light';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+  target?: string;
+  rel?: string;
+  'aria-label'?: string;
+}
+
+const { href, action, quoteSize, variant = 'primary', size = 'md', class: className, target, rel, 'aria-label': ariaLabel } = Astro.props;
+
+const variants = {
+  primary: 'bg-orange text-white hover:bg-orange-dark',
+  indigo: 'bg-indigo text-white hover:bg-nav',
+  dark: 'bg-ink text-white hover:bg-black',
+  outline: 'bg-white text-orange ring-2 ring-inset ring-orange hover:bg-orange hover:text-white',
+  light: 'bg-white text-ink hover:bg-mist',
+  'outline-light': 'bg-transparent text-white ring-2 ring-inset ring-white/70 hover:bg-white hover:text-ink',
+};
+const sizes = {
+  sm: 'h-10 px-4 text-sm gap-1.5',
+  md: 'h-12 px-5 text-[15px] gap-2',
+  lg: 'h-14 px-7 text-base gap-2.5',
+};
+const classes = [
+  'inline-flex items-center justify-center whitespace-nowrap rounded-lg text-center font-semibold transition-[background-color,box-shadow,transform] duration-150 active:translate-y-px',
+  variants[variant],
+  sizes[size],
+  action === 'order' && 'booking-track cursor-pointer',
+  className,
+];
+---
+
+{
+  action === 'order' ? (
+    <button type="button" class:list={classes} aria-label={ariaLabel}>
+      <slot>Order Online</slot>
+    </button>
+  ) : (
+    <a
+      href={action === 'quote' ? '#request-a-quote' : href}
+      class:list={classes}
+      target={target}
+      rel={rel}
+      aria-label={ariaLabel}
+      data-quote-size={quoteSize}
+    >
+      <slot />
+    </a>
+  )
+}

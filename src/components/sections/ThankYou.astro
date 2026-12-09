@@ -1,0 +1,28 @@
+---
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  heading: string;
+  sub: string;
+  showOrder?: boolean;
+}
+const { heading, sub, showOrder = false } = Astro.props;
+---
+
+<section class="bg-sky text-white">
+  <div class="container-site flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+    <span class="grid size-20 place-items-center rounded-full bg-orange text-white shadow-lift"><Icon name="check" class="size-10" /></span>
+    <h1 class="display-xl mt-8 max-w-3xl">{heading}</h1>
+    <p class="lead mt-5">{sub}</p>
+    <div class="mt-9 flex flex-wrap justify-center gap-3">
+      <Button href={site.phoneHref} size="lg" variant="light">
+        <Icon name="phone" class="size-5" />
+        {site.phoneDisplay}
+      </Button>
+      {showOrder && <Button action="order" size="lg">Skip the wait &amp; order online</Button>}
+    </div>
+    <a href="/" class="mt-8 text-sm font-semibold text-white/70 hover:text-white">← Back to the homepage</a>
+  </div>
+</section>

@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import IntroFeatures from '../components/sections/IntroFeatures.astro';
+import Reviews from '../components/sections/Reviews.astro';
+import SizeCards from '../components/sections/SizeCards.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import Img from '../components/Img.astro';
+import { features } from '../data/features';
+import { site } from '../data/site';
+import { ids } from '../lib/schema';
+---
+
+<BaseLayout
+  title="About Roger That Roll-Off | Essex, MD Since 2017"
+  description="Locally owned dumpster rental in Essex, MD since 2017. 15 to 30 yard roll-offs from $425 across Greater Baltimore. A+ BBB rating and 5.0 on Google."
+  pageType="AboutPage"
+  mainEntity={ids.business}
+  ogImage="2025/03/302717095_618425626385307_8605215924816681853_n.jpg"
+>
+  <PageHero
+    title="About Roger That Roll-Off"
+    subtitle="Meet Our Team"
+    body="<p>Searching for a dependable Dumpster Rental in Maryland? At Roger That Roll Off, we’re proud to be your locally owned partner, delivering responsive service and reliable solutions for projects of all sizes. Get to know our story and see how our commitment to the community sets us apart.</p>"
+    crumbs={[{ label: 'About' }]}
+    image={{ src: '2025/03/302717095_618425626385307_8605215924816681853_n.jpg', alt: 'The Roger That Roll-Off team with their roll-off truck' }}
+  />
+
+  <!-- Story -->
+  <section class="section bg-navy">
+    <div class="container-site grid items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      <div class="relative order-2 lg:order-1">
+        <Img
+          src="2025/03/361234128_853279782899889_5275473044766586499_n.jpg"
+          alt="Roger That Roll-Off dumpster on a job site"
+          class="aspect-[4/5] w-full rounded-2xl object-cover shadow-lift"
+          widths={[400, 700, 900]}
+          sizes="(min-width: 1024px) 520px, 100vw"
+        />
+        <div class="absolute -bottom-6 -right-4 rounded-2xl bg-orange px-6 py-5 text-white shadow-lift sm:-right-6">
+          <p class="font-display text-5xl font-extrabold leading-none">{site.founded}</p>
+          <p class="mt-1 text-sm font-semibold">Serving Central Maryland since</p>
+        </div>
+      </div>
+      <div class="order-1 lg:order-2">
+        <p class="eyebrow mb-3">Serving Central Maryland since {site.founded}</p>
+        <h2 class="display-lg">Locally owned dumpster rental near Baltimore, Maryland</h2>
+        <div class="rich mt-6 text-[17px] text-white/90">
+          <p>
+            Roger That Roll-Off was started in {site.founded} by <a id="brady-franz" class="scroll-mt-28" href="https://www.linkedin.com/in/brady-franz-87602427/" target="_blank" rel="noopener">Brady Franz</a>. The goal
+            was to create a company that offers dumpster rental in Maryland that was easy to work with, that has great prices, and that lets you simply
+            order your dumpster online.
+          </p>
+          <p>
+            Roger That Roll-Off is fully licensed and insured, holds an <a href={site.bbb.url} target="_blank" rel="noopener">A+ rating with the Better Business Bureau</a> and is rated {site.google.rating} from {site.google.count} reviews on <a href={site.google.reviewsUrl} target="_blank" rel="noopener">Google</a>.
+          </p>
+          <p>
+            Brady Franz and the team started this journey focused on more than just business. They aimed to create a service that felt personal and
+            community-driven. Each dumpster rental comes with a promise of reliability and customer satisfaction. We ask customers what would make the next rental easier, and we act on what they tell us.
+          </p>
+        </div>
+        <blockquote class="mt-8 border-l-4 border-orange pl-5 font-display text-3xl font-bold uppercase leading-tight">
+          It’s customer service that sets our team apart.
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <IntroFeatures
+    eyebrow="Reliable service for every project"
+    heading="Find out what makes Roger That Roll-Off different"
+    features={features.about}
+    tone="indigo"
+  />
+
+  <SizeCards eyebrow="Get your dumpster rental in Maryland by tomorrow" tone="navy" />
+
+  <Reviews />
+
+  <CtaBand />
+</BaseLayout>

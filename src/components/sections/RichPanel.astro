@@ -1,0 +1,24 @@
+---
+/** Long-form local guidance (city "What to expect…" blocks: placement, permits, prep). */
+import Icon from '../Icon.astro';
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string;
+  html: string;
+}
+const { eyebrow, heading, html } = Astro.props;
+---
+
+<section class="section bg-navy">
+  <div class="container-site">
+    <div class="mx-auto grid max-w-5xl gap-8 rounded-3xl bg-indigo p-6 shadow-card md:grid-cols-[auto_1fr] md:gap-10 md:p-12">
+      <span class="grid size-14 place-items-center rounded-2xl bg-orange text-white"><Icon name="info" class="size-7" /></span>
+      <div>
+        <p class="eyebrow mb-3">{eyebrow ?? 'Before your delivery'}</p>
+        {heading && <h2 class="display-md">{heading}</h2>}
+        <div class="rich mt-6 text-[16px] text-white/90 [&_p:has(>strong:only-child)]:mt-7 [&_p:has(>strong:only-child)]:font-display [&_p:has(>strong:only-child)]:text-xl [&_p:has(>strong:only-child)]:uppercase" set:html={html} />
+      </div>
+    </div>
+  </div>
+</section>

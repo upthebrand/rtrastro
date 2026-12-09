@@ -1,0 +1,48 @@
+---
+/** Closing call-to-action band. */
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import Img from '../Img.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  eyebrow?: string | null;
+  heading?: string;
+  body?: string;
+}
+const {
+  eyebrow = 'Ready when you are',
+  heading = 'Get your dumpster delivered as soon as tomorrow',
+  body = '<p>Order online in a few minutes, or call and talk to our local team.</p>',
+} = Astro.props;
+---
+
+<section class="bg-navy py-16 md:py-24">
+  <div class="container-site">
+    <div class="relative isolate overflow-hidden rounded-3xl bg-indigo px-6 py-12 text-white shadow-lift md:px-14 md:py-16">
+      <Img
+        src="2025/02/370299044_882937726600761_5740582854309429248_n.jpg"
+        alt=""
+        class="absolute inset-y-0 right-0 -z-20 hidden h-full w-1/2 object-cover lg:block"
+        widths={[600, 900]}
+        sizes="620px"
+      />
+      <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--color-indigo)_45%,rgb(63_70_191/0.6)_72%,rgb(63_70_191/0.1))]"></div>
+      <div class="max-w-xl">
+        {eyebrow && <p class="eyebrow mb-3">{eyebrow}</p>}
+        <h2 class="display-lg">{heading}</h2>
+        {body && <div class="rich lead mt-4" set:html={body} />}
+        <slot />
+        <div class="mt-8 flex flex-wrap gap-3">
+          <Button action="order" size="lg">
+            <Icon name="truck" class="size-5" /> Order Online
+          </Button>
+          <Button action="quote" variant="light" size="lg">Get a free quote</Button>
+          <Button href={site.phoneHref} variant="outline-light" size="lg">
+            <Icon name="phone" class="size-5" /> {site.phoneDisplay}
+          </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

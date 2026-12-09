@@ -1,0 +1,59 @@
+---
+/**
+ * Three-step process. Defaults come from the FAQ ("What is the Dropoff and
+ * Pickup process like?"); dumpster pages pass their own steps.
+ */
+import Icon from '../Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+
+interface Step {
+  title: string;
+  html: string;
+}
+interface Props {
+  eyebrow?: string | null;
+  heading?: string;
+  steps?: Step[];
+  tone?: 'navy' | 'indigo';
+}
+const defaults: Step[] = [
+  {
+    title: 'Book online or call',
+    html: '<p>Pick your size and delivery date. For same or next-day delivery, order before noon.</p>',
+  },
+  {
+    title: 'We drop it off',
+    html: '<p>Our driver sets the dumpster where you want it. We need about 75 ft of straight access, a 10 ft wide opening and no low power lines.</p>',
+  },
+  {
+    title: 'Fill it, we haul it',
+    html: '<p>Load at your own pace for up to 14 days. When you’re done, schedule your pickup and we take it from there.</p>',
+  },
+];
+const { eyebrow = 'How it works', heading = 'Three steps to a cleaner site', steps = defaults, tone = 'navy' } = Astro.props;
+const icons = ['click', 'truck', 'load', 'check'] as const;
+---
+
+<section class:list={['section', tone === 'indigo' ? 'bg-indigo' : 'bg-navy']}>
+  <div class="container-site">
+    <SectionHeading eyebrow={eyebrow} heading={heading} />
+    <div class="relative mt-14">
+    <div aria-hidden="true" class:list={['absolute top-8 hidden border-t-2 border-dashed border-white/40', steps.length >= 4 ? 'inset-x-[12%] lg:block' : 'inset-x-[16%] md:block']}></div>
+    <ol class:list={['relative grid gap-10 md:gap-6', steps.length >= 4 ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3']}>
+      {
+        steps.map((s, i) => (
+          <li class="relative text-center">
+            <span class="relative mx-auto grid size-16 place-items-center rounded-2xl bg-orange text-white shadow-lift">
+              <Icon name={icons[i % icons.length]} class="size-7" />
+              <span class="absolute -right-2 -top-2 grid size-7 place-items-center rounded-full bg-white font-display text-sm font-bold text-ink">{i + 1}</span>
+            </span>
+            <h3 class="mt-6 font-display text-2xl font-bold uppercase">{s.title}</h3>
+            <div class="rich mx-auto mt-2 max-w-xs text-[15px] text-white/85" set:html={s.html} />
+          </li>
+        ))
+      }
+    </ol>
+    </div>
+    <slot />
+  </div>
+</section>

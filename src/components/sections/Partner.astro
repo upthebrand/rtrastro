@@ -1,0 +1,30 @@
+---
+/** Local customer spotlight: photo + story card. */
+import Img from '../Img.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  eyebrow?: string | null;
+  name: string;
+  body: string;
+  url: string;
+  bg?: string | null;
+}
+const { eyebrow, name, body, url, bg } = Astro.props;
+---
+
+<section class="section bg-navy">
+  <div class="container-site">
+    <div class="grid overflow-hidden rounded-3xl bg-orange text-white shadow-lift lg:grid-cols-2">
+      {bg && <Img src={bg} alt={`${name} job site`} class="aspect-[4/3] h-full w-full object-cover lg:aspect-auto" widths={[600, 900, 1200]} sizes="(min-width: 1024px) 620px, 100vw" />}
+      <div class="flex flex-col justify-center p-8 md:p-12">
+        <p class="eyebrow mb-3">{eyebrow ?? 'Customer spotlight'}</p>
+        <h3 class="display-md">{name}</h3>
+        <div class="rich mt-5 text-[16px] text-white [&_a]:decoration-white" set:html={body} />
+        <a href={url} target="_blank" rel="noopener" class="mt-7 inline-flex h-12 items-center gap-2 self-start rounded-lg bg-indigo px-5 font-semibold text-white hover:bg-nav">
+          Visit their website <Icon name="arrow" class="size-4" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

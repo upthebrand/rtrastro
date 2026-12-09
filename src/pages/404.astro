@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import AreaGrid from '../components/sections/AreaGrid.astro';
+import { areaCards } from '../data/areas';
+---
+
+<BaseLayout title="Page Not Found | Roger That Roll-Off" noindex>
+  <section class="bg-sky text-white">
+    <div class="container-site max-w-3xl py-20 text-center md:py-28">
+      <p class="font-display text-8xl font-extrabold text-white md:text-9xl">404</p>
+      <h1 class="display-lg mt-4">This page rolled off somewhere</h1>
+      <p class="lead mt-4">The page you’re looking for doesn’t exist or has moved.</p>
+      <div class="mt-9 flex flex-wrap justify-center gap-3">
+        <Button href="/" variant="light" size="lg">Back to home</Button>
+        <Button href="/dumpsters/" size="lg">See dumpster sizes</Button>
+      </div>
+    </div>
+  </section>
+  <section class="section bg-navy">
+    <div class="container-site">
+      <p class="text-center text-sm font-semibold uppercase tracking-wider text-white/75">Looking for your town?</p>
+      <AreaGrid slugs={areaCards.map((a) => a.slug)} variant="chips" class="mt-6 justify-center" />
+    </div>
+  </section>
+</BaseLayout>

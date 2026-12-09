@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { categories, postUrl, formatDate } from '../../lib/blog';
+
+const [featured, ...posts] = (await getCollection('blog')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+---
+
+<BaseLayout
+  title="Roll-Off Blog | Dumpster Tips from Roger That Roll-Off"
+  description="Dumpster rental tips for Baltimore-area homeowners and contractors, from picking a size to prepping the driveway, plus our Customer of the Month."
+  pageType="CollectionPage"
+>
+  <PageHero
+    title="Roll-Off Blog"
+    subtitle="Tips & local stories"
+    body="<p>Dumpster tips for your next project, and the local businesses we spotlight as Customer of the Month.</p>"
+    crumbs={[{ label: 'Roll-Off Blog' }]}
+    image={{ src: '2026/10/1000000217-1.jpg', alt: 'A Roger That Roll-Off dumpster full of debris from a home project' }}
+    actions={false}
+    facts={false}
+    compact
+  />
+
+  <section class="section bg-navy">
+    <div class="container-site">
+      <CategoryNav />
+
+      <!-- Featured (latest) post -->
+      <article class="group relative mt-10 grid overflow-hidden rounded-3xl bg-indigo lg:grid-cols-[1.25fr_1fr]">
+        {
+          featured.data.heroImage && (
+            <Image
+              src={featured.data.heroImage}
+              alt=""
+              class="aspect-[16/10] size-full object-cover lg:aspect-auto"
+              widths={[600, 900, 1200]}
+              sizes="(min-width: 1024px) 700px, 100vw"
+              loading="eager"
+            />
+          )
+        }
+        <div class="flex flex-col justify-center p-6 md:p-10">
+          <p class="flex items-center gap-3 text-[13px]">
+            <span class="rounded-full bg-orange px-2.5 py-1 font-semibold uppercase tracking-wider text-white">Latest</span>
+            <span class="font-semibold uppercase tracking-wider text-white/90">{categories[featured.data.category].name}</span>
+          </p>
+          <h2 class="mt-4 font-display text-3xl font-bold leading-tight md:text-4xl">
+            <a href={postUrl(featured)} class="after:absolute after:inset-0 group-hover:underline decoration-orange decoration-2 underline-offset-4">{featured.data.title}</a>
+          </h2>
+          <time datetime={featured.data.pubDate.toISOString()} class="mt-2 text-sm text-white/75">{formatDate(featured.data.pubDate)}</time>
+          <p class="mt-4 line-clamp-4 text-white/85">{featured.data.excerpt}</p>
+          <span class="mt-6 font-semibold">Read the article →</span>
+        </div>
+      </article>
+
+      <div class="mt-16 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

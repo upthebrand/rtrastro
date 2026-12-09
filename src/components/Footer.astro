@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/logo.png';
+import Icon from './Icon.astro';
+import RatingBadge from './RatingBadge.astro';
+import { nav, site, footerAreas } from '../data/site';
+import { areaBySlug } from '../data/areas';
+
+const year = new Date().getFullYear();
+const socialIcon = { Facebook: 'facebook', Google: 'google', Instagram: 'instagram' } as const;
+const dumpsterLinks = nav.find((n) => n.href === '/dumpsters/')!.children!;
+const company = [
+  { label: 'About Us', href: '/about/' },
+  { label: 'Roll-Off Blog', href: '/roll-off-blog/' },
+  { label: 'Customer of the Month', href: '/roll-off-blog/category/customer-of-the-month/' },
+  { label: 'FAQs', href: '/faqs/' },
+  { label: 'Contact', href: '/contact/' },
+];
+const heading = 'font-display text-lg font-bold uppercase tracking-wide text-white';
+---
+
+<footer class="bg-orange text-white">
+  <div class="container-site py-14 md:py-16">
+    <div class="flex flex-col items-center gap-6 border-b border-white/25 pb-10 text-center md:flex-row md:justify-between md:text-left">
+      <Image src={logo} alt={site.name} class="h-auto w-[170px]" widths={[170, 340]} sizes="170px" />
+      <div class="flex flex-col items-center gap-3 md:items-start lg:flex-row lg:items-center lg:gap-6">
+        <RatingBadge bbb class="w-fit rounded-xl bg-ink px-4 py-3" />
+        <p class="flex items-center gap-2 text-sm font-semibold"><Icon name="shield" class="size-4" /> {site.licensedInsured}</p>
+      </div>
+      <ul class="flex gap-2.5">
+        {
+          site.social.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener nofollow"
+                class="grid size-10 place-items-center rounded-full bg-ink text-white transition-colors hover:bg-white hover:text-orange"
+                aria-label={`${site.name} on ${s.label}`}
+              >
+                <Icon name={socialIcon[s.label]} class="size-[18px]" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-2 gap-x-8 gap-y-10 pt-10 text-[15px] lg:grid-cols-[1.15fr_1fr_1.6fr_0.85fr] lg:gap-x-10">
+      <div class="col-span-2 md:col-span-1">
+        <p class={heading}>Contact</p>
+        <ul class="mt-4 grid gap-3">
+          <li>
+            <a href={site.phoneHref} class="inline-flex items-center gap-2.5 font-semibold hover:underline underline-offset-2">
+              <Icon name="phone" class="size-4 shrink-0" /> {site.phoneDisplay}
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`} class="inline-flex items-center gap-2.5 hover:underline underline-offset-2">
+              <Icon name="mail" class="size-4 shrink-0" /> {site.email}
+            </a>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <Icon name="pin" class="mt-1 size-4 shrink-0" />
+            <address class="not-italic">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</address>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <Icon name="clock" class="mt-1 size-4 shrink-0" />
+            <dl class="grid grid-cols-[auto_1fr] gap-x-3 leading-snug">
+              {site.hours.map((h) => (
+                <>
+                  <dt class="font-semibold">{h.label.replace('Monday to Friday', 'Mon to Fri')}</dt>
+                  <dd>{h.time}</dd>
+                </>
+              ))}
+            </dl>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <p class={heading}>Dumpsters</p>
+        <ul class="mt-4 grid gap-2.5">
+          {dumpsterLinks.map((l) => (
+            <li><a href={l.href} class="hover:underline underline-offset-2">{l.label.replace(/ Dumpster Rentals$/, ' Dumpsters').replace(/^(\d+) Yard Dumpsters$/, '$1-Yard Dumpster')}</a></li>
+          ))}
+        </ul>
+      </div>
+      <div class="order-last col-span-2 md:order-none md:col-span-1">
+        <p class={heading}>Service Areas</p>
+        <ul class="mt-4 grid grid-flow-col grid-cols-2 gap-x-6 gap-y-2.5" style={`grid-template-rows: repeat(${Math.ceil(footerAreas.length / 2)}, auto)`}>
+          {footerAreas.map((slug) => (
+            <li><a href={`/service-areas/${slug}/`} class="hover:underline underline-offset-2">{areaBySlug[slug].name}</a></li>
+          ))}
+        </ul>
+        <a href="/service-areas/" class="mt-2.5 inline-block font-semibold underline underline-offset-2">All service areas →</a>
+      </div>
+      <div>
+        <p class={heading}>Company</p>
+        <ul class="mt-4 grid gap-2.5">
+          {company.map((l) => (
+            <li><a href={l.href} class="hover:underline underline-offset-2">{l.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-ink">
+    <div class="container-site flex flex-col gap-3 py-6 text-[13px] text-white/70 md:flex-row md:items-center md:justify-between">
+      <p>© {year} {site.legalName}. All rights reserved.</p>
+      <ul class="flex flex-wrap gap-x-5 gap-y-1">
+        <li><a href="/privacy-policy/" class="hover:underline underline-offset-2">Privacy Policy</a></li>
+        <li><a href="/terms-conditions/" class="hover:underline underline-offset-2">Terms &amp; Conditions</a></li>
+        <li><a href="https://upthebrand.com" class="hover:underline underline-offset-2">Website by Up The Brand</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

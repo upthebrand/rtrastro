@@ -1,0 +1,63 @@
+---
+/** Accordion FAQ with FAQPage structured data and a "still have questions" aside. */
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import { faqNode } from '../../lib/schema';
+
+interface Props {
+  heading?: string;
+  eyebrow?: string | null;
+  items: { q: string; a: string }[];
+  open?: boolean;
+  tone?: 'navy' | 'indigo';
+  /** Hide the side card (e.g. when the page has its own question form) */
+  aside?: boolean;
+}
+const { heading = 'Frequently asked questions', eyebrow = 'FAQ', items, open = false, tone = 'navy', aside = true } = Astro.props;
+const onFaqPage = Astro.url.pathname === '/faqs/';
+const schema = { '@context': 'https://schema.org', ...faqNode(new URL(Astro.url.pathname, Astro.site).href, items) };
+---
+
+<section class:list={['section', tone === 'indigo' ? 'bg-indigo' : 'bg-navy']} id="faq">
+  <div class:list={['container-site grid gap-10 lg:gap-16', aside && 'lg:grid-cols-[0.8fr_1.6fr]']}>
+    <div class:list={[aside ? 'lg:sticky lg:top-28 lg:self-start' : 'mx-auto max-w-3xl text-center']}>
+      {eyebrow && <p class="eyebrow mb-3">{eyebrow}</p>}
+      <h2 class:list={[aside && heading.length > 40 ? 'display-md' : 'display-lg']}>{heading}</h2>
+      {
+        aside && (
+          <div class:list={['mt-8 rounded-2xl p-6 text-white', tone === 'indigo' ? 'bg-navy' : 'bg-indigo']}>
+            <p class="font-display text-2xl font-bold uppercase">Still have questions?</p>
+            <p class="mt-2 text-[15px] text-white/75">Talk to a real person on our local team.</p>
+            <a href={site.phoneHref} class="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-orange font-semibold text-white hover:bg-orange-dark">
+              <Icon name="phone" class="size-4" /> {site.phoneDisplay}
+            </a>
+            <a href="#request-a-quote" class="mt-2.5 inline-flex h-12 w-full items-center justify-center rounded-lg font-semibold ring-2 ring-inset ring-white/70 hover:bg-white hover:text-ink">
+              Get a free quote
+            </a>
+            {!onFaqPage && (
+              <a href="/faqs/" class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90 underline underline-offset-4 hover:text-white">
+                Read all dumpster rental FAQs <Icon name="arrow" class="size-4" />
+              </a>
+            )}
+          </div>
+        )
+      }
+    </div>
+    <div class:list={['space-y-3', !aside && 'mx-auto w-full max-w-3xl']}>
+      {
+        items.map((item, i) => (
+          <details class="group rounded-xl bg-white text-ink shadow-card" open={open && i === 0}>
+            <summary class="flex cursor-pointer list-none items-start justify-between gap-6 px-5 py-4 [&::-webkit-details-marker]:hidden">
+              <h3 class="pt-0.5 font-sans text-lg font-semibold leading-snug">{item.q}</h3>
+              <span class="grid size-8 shrink-0 place-items-center rounded-full bg-orange text-white transition-transform group-open:rotate-45" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+              </span>
+            </summary>
+            <div class="rich border-t border-line px-5 py-4 text-[16px] text-slate" set:html={item.a} />
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

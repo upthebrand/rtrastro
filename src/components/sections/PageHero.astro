@@ -1,0 +1,100 @@
+---
+/**
+ * Inner-page hero (dark navy).
+ *  - `title` is always the visible H1.
+ *  - `subtitle` (the original site's marketing line): short ones become the
+ *    eyebrow above the H1, longer ones a lead line under it.
+ *  - with `image`: two columns (city pages); `aside` slot replaces the image
+ *    (e.g. the spec card on size pages).
+ */
+import Breadcrumbs from '../Breadcrumbs.astro';
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import Img from '../Img.astro';
+import { site } from '../../data/site';
+
+interface Props {
+  title: string;
+  subtitle?: string | null;
+  body?: string;
+  crumbs: { label: string; href?: string }[];
+  image?: { src: string; alt: string } | null;
+  actions?: boolean;
+  facts?: boolean;
+  compact?: boolean;
+}
+
+const { title, subtitle, body, crumbs, image, actions = true, facts = true, compact = false } = Astro.props;
+// Render the aside first: a slot whose content is conditional can exist but be empty.
+const aside = Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
+const hasAside = Boolean(image) || Boolean(aside);
+const shortSub = subtitle && subtitle.length <= 44;
+---
+
+<section class="relative overflow-hidden bg-sky text-white">
+  <div aria-hidden="true" class="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-white/10 blur-3xl"></div>
+  <div
+    class:list={[
+      'container-site relative',
+      compact ? 'py-12 md:py-16' : 'py-12 md:py-20',
+      hasAside ? 'grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16' : '',
+    ]}
+  >
+    <div class:list={[!hasAside && 'max-w-3xl']}>
+      <Breadcrumbs items={crumbs} class="mb-6" />
+      {shortSub && <p class="eyebrow mb-4">{subtitle}</p>}
+      <h1 class="display-xl">{title}</h1>
+      {subtitle && !shortSub && <p class="mt-5 font-display text-2xl font-semibold leading-tight text-white md:text-[1.7rem]">{subtitle}</p>}
+      {body && <div class="rich lead mt-5 max-w-2xl text-white [&_strong]:text-white" set:html={body} />}
+      <slot />
+      {
+        actions && (
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <Button action="order" variant="indigo" size="lg">
+              <Icon name="truck" class="size-5" /> Order Online
+            </Button>
+            <Button action="quote" variant="dark" size="lg">
+              Get a free quote
+            </Button>
+            <a href={site.phoneHref} class="ml-1 hidden items-center gap-2 font-semibold text-white hover:underline sm:inline-flex">
+              <Icon name="phone" class="size-4" /> {site.phoneDisplay}
+            </a>
+          </div>
+        )
+      }
+      {
+        facts && (
+          <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white">
+            <li>
+              <a href={site.google.reviewsUrl} target="_blank" rel="noopener" class="flex items-center gap-2 font-semibold hover:underline underline-offset-4">
+                <Icon name="star" class="size-4 text-star" /> {site.google.rating} from {site.google.count} Google reviews
+              </a>
+            </li>
+            <li class="flex items-center gap-2"><Icon name="check" class="size-4" /> Same &amp; next-day delivery</li>
+            <li class="flex items-center gap-2"><Icon name="check" class="size-4" /> 14 days included</li>
+            <li class="flex items-center gap-2"><Icon name="check" class="size-4" /> No hidden fees</li>
+          </ul>
+        )
+      }
+    </div>
+    {
+      aside ? (
+        <Fragment set:html={aside} />
+      ) : (
+        image && (
+          <div class="relative">
+            <Img
+              src={image.src}
+              alt={image.alt}
+              class:list={['relative w-full rounded-2xl border-4 border-white object-cover shadow-lift', compact ? 'aspect-[16/10]' : 'aspect-[4/3]']}
+              loading="eager"
+              fetchpriority="high"
+              widths={[480, 640, 760, 900, 1120]}
+              sizes="(min-width: 1024px) 560px, calc(100vw - 40px)"
+            />
+          </div>
+        )
+      )
+    }
+  </div>
+</section>

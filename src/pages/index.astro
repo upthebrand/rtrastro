@@ -1,0 +1,165 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import Button from '../components/Button.astro';
+import SizeCards from '../components/sections/SizeCards.astro';
+import SizeFinder from '../components/sections/SizeFinder.astro';
+import HowItWorks from '../components/sections/HowItWorks.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import IntroFeatures from '../components/sections/IntroFeatures.astro';
+import Reviews from '../components/sections/Reviews.astro';
+import AreaGrid from '../components/sections/AreaGrid.astro';
+import BlogTeasers from '../components/sections/BlogTeasers.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import SectionHeading from '../components/sections/SectionHeading.astro';
+import { areaCards, homeAreas } from '../data/areas';
+import { features } from '../data/features';
+import { sizes } from '../data/sizes';
+import { site } from '../data/site';
+import RatingBadge from '../components/RatingBadge.astro';
+
+const trust = [
+  { icon: 'star', title: `${site.google.rating} stars on Google`, text: `From ${site.google.count} customer reviews`, href: site.google.reviewsUrl },
+  { icon: 'shield', title: `${site.bbb.rating} BBB rating`, text: 'Better Business Bureau', href: site.bbb.url },
+  { icon: 'check', title: 'Licensed & insured', text: `Locally owned in ${site.address.city} since ${site.founded}` },
+  { icon: 'truck', title: 'Same & next-day', text: 'Order before noon' },
+  { icon: 'calendar', title: '14 days included', text: '$10/day after that' },
+  { icon: 'tag', title: 'No hidden fees', text: 'Every possible charge listed' },
+] as const;
+const otherAreas = areaCards.map((a) => a.slug).filter((s) => !homeAreas.includes(s));
+---
+
+<BaseLayout
+  title="Roll-Off Dumpster Rental Essex & Baltimore, MD | Roger That"
+  description="Roll-off dumpsters in Essex and Baltimore: 15 yard $425, 20 yard $525, 30 yard $595. Delivery, pickup and 14 days included. Same-day delivery before noon."
+>
+  <!-- Hero -->
+  <section class="relative isolate overflow-hidden bg-navy text-white">
+    <Img
+      src="2025/02/370299044_882937726600761_5740582854309429248_n.jpg"
+      alt="Roger That Roll-Off truck delivering a blue roll-off dumpster"
+      class="absolute inset-0 -z-20 size-full object-cover object-[70%_center]"
+      widths={[800, 1400, 2000]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--color-navy)_20%,rgb(45_55_72/0.85)_50%,rgb(45_55_72/0.3))]"></div>
+    <div class="container-site grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.2fr_0.8fr] lg:py-28">
+      <div>
+        <p class="eyebrow mb-5">Locally owned in {site.address.city}, MD since {site.founded}</p>
+        <h1 class="display-xl max-w-2xl">Need a Baltimore dumpster rental? <span class="text-orange">Roger That!</span></h1>
+        <p class="lead mt-6 max-w-xl">15, 20 and 30 yard roll-off dumpsters for cleanouts, remodels and job sites, with upfront pricing and a local team that picks up the phone.</p>
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <Button action="order" size="lg">
+            <Icon name="truck" class="size-5" /> Order your dumpster online
+          </Button>
+          <Button action="quote" variant="indigo" size="lg">Get a free quote</Button>
+        </div>
+        <a href={site.phoneHref} class="mt-6 inline-flex items-center gap-2 text-white/80 hover:text-white">
+          <Icon name="phone" class="size-4 text-orange" /> Prefer to talk? <span class="font-semibold text-white">{site.phoneDisplay}</span>
+        </a>
+        <RatingBadge bbb class="mt-5" />
+      </div>
+
+      <!-- Price card -->
+      <div class="rounded-2xl bg-white p-5 text-ink shadow-lift sm:p-6">
+        <div class="flex items-baseline justify-between gap-4">
+          <p class="font-display text-2xl font-bold uppercase">Simple pricing</p>
+          <a href="#pricing" class="text-sm font-semibold text-indigo hover:text-orange-700">What’s included?</a>
+        </div>
+        <ul class="mt-4 grid gap-2.5">
+          {
+            sizes.map((s) => (
+              <li>
+                <a href={s.href} class="group grid grid-cols-[72px_1fr_auto] items-center gap-4 rounded-xl p-2 ring-1 ring-line transition-colors hover:bg-mist hover:ring-ink/20">
+                  <Img src={s.image} alt="" class="aspect-square w-full rounded-lg object-cover" widths={[144]} sizes="72px" />
+                  <span>
+                    <span class="block font-display text-xl font-bold uppercase leading-none text-indigo">{s.yards} yard</span>
+                    <span class="mt-1 block text-[13px] text-slate">{s.tons} tons · 14 days · {s.loads.replace(' pickup truck loads', ' truckloads')}</span>
+                  </span>
+                  <span class="pr-2 text-right">
+                    <span class="block text-[11px] uppercase tracking-wider text-muted">From</span>
+                    <span class="font-display text-[1.7rem] font-extrabold leading-none text-orange">${s.price}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a href="#size-finder" class="mt-4 flex items-center justify-center gap-2 rounded-lg bg-mist py-3 text-sm font-semibold hover:bg-line">
+          <Icon name="click" class="size-4 text-orange" /> Help me choose a size
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust bar -->
+  <section class="bg-ink">
+    <ul class="container-site grid gap-x-6 gap-y-5 py-8 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        trust.map((t) => {
+          const Tag = 'href' in t ? 'a' : 'span';
+          return (
+            <li>
+              <Tag
+                {...('href' in t ? { href: t.href, target: '_blank', rel: 'noopener' } : {})}
+                class:list={['group flex items-center gap-3.5', 'href' in t && 'hover:text-white']}
+              >
+                <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-orange text-white">
+                  <Icon name={t.icon} class="size-5" />
+                </span>
+                <span class="leading-tight">
+                  <span class:list={['block font-semibold', 'href' in t && 'underline decoration-white/40 underline-offset-4 group-hover:decoration-white']}>{t.title}</span>
+                  <span class="text-sm text-white/75">{t.text}</span>
+                </span>
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <SizeCards id="sizes" />
+
+  <SizeFinder />
+
+  <HowItWorks tone="indigo" />
+
+  <Pricing />
+
+  <IntroFeatures
+    eyebrow="Roll-off dumpster rentals for every project"
+    heading="What makes Roger That Roll-Off different?"
+    body="<p>At Roger That Roll-Off, we’re committed to making your waste removal experience as straightforward as possible. From the moment you contact our team, you’ll notice our unwavering focus on delivering top-quality service. From a small home cleanout to a major construction job, we have a 15, 20 or 30 yard roll-off that fits.</p>"
+    image={{ src: '2025/02/339861432_205933258798797_3455790849148603000_n.jpg', alt: 'Roll-Off Dumpster Rental in the Inner Harbor Baltimore' }}
+    features={features.standard}
+  />
+
+  <Reviews />
+
+  <!-- Service areas -->
+  <section class="section bg-navy">
+    <div class="container-site">
+      <SectionHeading
+        eyebrow="Service areas"
+        heading="Delivering across Greater Baltimore"
+        lead="Baltimore City, Baltimore County and Harford County, plus parts of Howard and Anne Arundel. Our drivers live here and know the roads."
+      />
+      <AreaGrid slugs={homeAreas} class="mt-12" />
+      <div class="mt-10 flex flex-col items-center gap-5">
+        <p class="text-sm font-semibold uppercase tracking-wider text-white/75">Also serving</p>
+        <AreaGrid slugs={otherAreas} variant="chips" class="justify-center" />
+        <a href="/service-areas/" class="mt-2 inline-flex items-center gap-1.5 font-semibold text-white hover:underline">
+          View all service areas <Icon name="arrow" class="size-4" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <BlogTeasers />
+
+  <CtaBand />
+</BaseLayout>

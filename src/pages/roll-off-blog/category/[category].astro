@@ -1,0 +1,42 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/sections/PageHero.astro';
+import PostCard from '../../../components/PostCard.astro';
+import CtaBand from '../../../components/sections/CtaBand.astro';
+import CategoryNav from '../../../components/CategoryNav.astro';
+import { categories, type CategorySlug } from '../../../lib/blog';
+
+export const getStaticPaths = (() => Object.keys(categories).map((category) => ({ params: { category } }))) satisfies GetStaticPaths;
+
+const slug = Astro.params.category as CategorySlug;
+const cat = categories[slug];
+const posts = (await getCollection('blog', (p) => p.data.category === slug)).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+const heroImages = {
+  'customer-of-the-month': { src: '2025/03/gc-truck-JFZ_2697.jpg', alt: 'A truck from Goettner Construction, one of our customers' },
+  'dumpster-tips': { src: '2026/10/IMG_1864.jpeg', alt: 'A Roger That Roll-Off dumpster placed on a paved lot' },
+};
+---
+
+<BaseLayout title={`${cat.name} | Roger That Roll-Off`} description={cat.description} pageType="CollectionPage">
+  <PageHero
+    title={cat.name}
+    subtitle="Roll-Off Blog"
+    body={`<p>${cat.description}</p>`}
+    crumbs={[{ label: 'Roll-Off Blog', href: '/roll-off-blog/' }, { label: cat.name }]}
+    image={heroImages[slug]}
+    actions={false}
+    facts={false}
+    compact
+  />
+  <section class="section bg-navy">
+    <div class="container-site">
+      <CategoryNav />
+      <div class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</BaseLayout>

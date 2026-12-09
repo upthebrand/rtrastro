@@ -1,0 +1,64 @@
+---
+import Field from './Field.astro';
+import { forms, site } from '../../data/site';
+import { sizes } from '../../data/sizes';
+
+const sizeOptions = [
+  ...sizes.map((s) => ({ value: `${s.yards} Yard Dumpster`, yards: String(s.yards), title: `${s.yards} yd`, sub: `from $${s.price}` })),
+  { value: 'Unsure', yards: '', title: 'Not sure', sub: 'help me pick' },
+];
+---
+
+<form method="post" action={forms.endpoint || undefined} data-site-form="quote" data-success="/thank-you-quote/" class="grid gap-4" data-quote-form>
+  <input type="hidden" name="_form" value="Request A Quote" />
+  <!-- Honeypot -->
+  <div class="hidden" aria-hidden="true">
+    <label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <fieldset>
+    <legend class="mb-2 text-sm font-semibold">Dumpster size</legend>
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {
+        sizeOptions.map((o, i) => (
+          <label class="relative cursor-pointer">
+            <input type="radio" name="size" value={o.value} class="peer sr-only" checked={i === sizeOptions.length - 1} data-yards={o.yards} />
+            <span class="block rounded-lg px-3 py-2.5 text-center bg-white/5 ring-1 ring-inset ring-white/40 transition-colors hover:bg-white/10 peer-checked:bg-orange peer-checked:ring-2 peer-checked:ring-orange peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orange">
+              <span class="block font-display text-xl font-bold uppercase leading-tight">{o.title}</span>
+              <span class="block text-xs opacity-80">{o.sub}</span>
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <Field name="name" label="Name" required autocomplete="name" />
+    <Field name="phone" label="Phone" type="tel" required autocomplete="tel" inputmode="tel" />
+  </div>
+  <Field name="email" label="Email" type="email" required autocomplete="email" />
+  <div class="grid gap-4 sm:grid-cols-2">
+    <Field name="zip" label="Delivery ZIP code" required autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" placeholder="21221" />
+    <Field name="delivery_date" label="Preferred delivery date" type="date" />
+  </div>
+  <Field name="message" label="About your project" type="textarea" rows={3} placeholder="e.g. Kitchen remodel, dumpster in the driveway" />
+
+  <label class="flex gap-3 text-xs leading-snug text-white/85">
+    <input type="checkbox" name="sms_consent" value="yes" class="mt-0.5 size-4 shrink-0 accent-orange" />
+    <span>
+      <strong class="block text-sm text-white">Text me about my rental</strong>
+      By checking this box, you give consent to {site.legalName} to send SMS related to your equipment rental. Message frequency may vary.
+      Messaging and Data rates may apply. To unsubscribe, reply STOP for assistance, reply HELP.
+    </span>
+  </label>
+
+  <button
+    type="submit"
+    class="mt-1 inline-flex h-14 cursor-pointer items-center justify-center rounded-lg bg-orange px-6 text-base font-semibold text-white transition-colors hover:bg-orange-dark disabled:cursor-wait disabled:opacity-60"
+  >
+    Get my quote
+  </button>
+  <p class="text-center text-xs text-white/80">We’ll only contact you about this quote. Need it faster? Call <a href={site.phoneHref} class="font-semibold text-white underline">{site.phoneDisplay}</a>.</p>
+  <p class="hidden rounded-lg bg-orange-50 p-3 text-sm text-ink" role="status" data-form-status></p>
+</form>

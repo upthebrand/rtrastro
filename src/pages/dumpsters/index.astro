@@ -1,0 +1,74 @@
+---
+import { abs, ids, serviceNode } from '../../lib/schema';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import SizeCards from '../../components/sections/SizeCards.astro';
+import SizeFinder from '../../components/sections/SizeFinder.astro';
+import HowItWorks from '../../components/sections/HowItWorks.astro';
+import Pricing from '../../components/sections/Pricing.astro';
+import Faq from '../../components/sections/Faq.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import faqs from '../../data/faqs.json';
+
+const projectTypes = [
+  { icon: 'home', title: 'Residential', text: 'Garage and basement cleanouts, furniture, yard waste and pre-move decluttering.', href: '/dumpsters/residential-dumpster-rentals/' },
+  { icon: 'box', title: 'Commercial', text: 'Office cleanouts, old furniture and equipment, and property cleanups.', href: '/dumpsters/commercial-dumpster-rentals/' },
+  { icon: 'truck', title: 'Construction', text: 'Remodels, demolition, additions, new construction and roof replacements.', href: '/dumpsters/construction-dumpster-rentals/' },
+] as const;
+---
+
+<BaseLayout
+  title="Dumpster Sizes & Prices: 15, 20 & 30 Yard | Roger That"
+  description="Dumpster sizes and prices: 15 yard $425, 20 yard $525, 30 yard $595. Delivery, pickup, 14 days and 1.5 to 3 tons included. Same-day delivery before noon."
+  ogImage="2025/02/20-yard.jpg"
+  pageType="CollectionPage"
+  mainEntity={ids.service(abs('/dumpsters/'))}
+  schema={[serviceNode({ url: abs('/dumpsters/'), name: 'Roll-Off Dumpster Rental', serviceType: 'Roll-off dumpster rental', description: '15, 20 and 30 yard roll-off dumpsters delivered across Baltimore City, Baltimore County and Harford County, with delivery, pickup, disposal and 14 days included.' })]}
+>
+  <PageHero
+    title="Roll-Off Dumpster Sizes and Prices"
+    subtitle="Available Dumpster Sizes"
+    body="<p>Need a quick fix for a big cleanup or a more spacious option for major renovations? Roger That Roll Off has you covered with 15, 20, and 30 yard dumpsters designed for any size job. Count on our locally owned team to deliver quickly, offer transparent pricing, and help you tackle every project with ease.</p>"
+    crumbs={[{ label: 'Dumpsters' }]}
+    image={{ src: '2026/10/IMG_9801.jpeg', alt: 'Roger That Roll-Off dumpsters on a job site' }}
+  />
+
+  <SizeCards heading="Learn more before renting a dumpster" eyebrow="Compare sizes" tone="navy" />
+
+  <section class="bg-navy pb-16 md:pb-24">
+    <div class="container-site">
+      <p class="text-center text-sm font-semibold uppercase tracking-wider text-white/75">Or browse by project type</p>
+      <ul class="mt-6 grid gap-4 md:grid-cols-3">
+        {
+          projectTypes.map((p) => (
+            <li>
+              <a href={p.href} class="card group flex h-full items-start gap-4 p-5 transition-shadow hover:shadow-lift">
+                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-indigo text-white">
+                  <Icon name={p.icon} class="size-6" />
+                </span>
+                <span class="flex-1">
+                  <span class="flex items-center justify-between font-display text-2xl font-bold uppercase leading-none text-indigo">
+                    {p.title}
+                    <Icon name="arrow" class="size-5 text-muted transition-transform group-hover:translate-x-1 group-hover:text-ink" />
+                  </span>
+                  <span class="mt-1.5 block text-[15px] text-slate">{p.text}</span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <SizeFinder tone="indigo" />
+
+  <HowItWorks />
+
+  <Pricing />
+
+  <Faq eyebrow="Questions about renting a dumpster?" heading="Your questions answered" items={faqs} />
+
+  <CtaBand />
+</BaseLayout>

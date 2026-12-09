@@ -1,0 +1,27 @@
+---
+import { categories } from '../lib/blog';
+
+const path = Astro.url.pathname;
+const links = [
+  { label: 'All posts', href: '/roll-off-blog/' },
+  ...Object.entries(categories).map(([slug, c]) => ({ label: c.name, href: `/roll-off-blog/category/${slug}/` })),
+];
+---
+
+<nav aria-label="Blog categories">
+  <ul class="flex flex-wrap gap-2">
+    {
+      links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            aria-current={path === l.href ? 'page' : undefined}
+            class="inline-flex rounded-full px-4 py-2 text-sm font-semibold text-white ring-2 ring-inset ring-white/60 transition-colors hover:bg-white hover:text-ink aria-[current=page]:bg-orange aria-[current=page]:ring-orange aria-[current=page]:text-white"
+          >
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

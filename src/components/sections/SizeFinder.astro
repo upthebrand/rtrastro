@@ -1,0 +1,121 @@
+---
+/**
+ * "Which size do I need?" helper. Projects and guidance come straight from
+ * the three size pages; pick one and the matching size is shown.
+ */
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import Img from '../Img.astro';
+import SectionHeading from './SectionHeading.astro';
+import { sizes } from '../../data/sizes';
+import { site } from '../../data/site';
+
+interface Props {
+  tone?: 'navy' | 'indigo';
+}
+const { tone = 'navy' } = Astro.props;
+
+const projects: { label: string; yards: 15 | 20 | 30; why: string }[] = [
+  { label: 'Garage or basement cleanout', yards: 15, why: 'A single garage or one floor of a basement usually fits in a 15 yard.' },
+  { label: 'One-room remodel', yards: 15, why: 'Cabinets, counters, flooring and drywall from one room. Tile and plaster are heavy, so tell us what’s coming out and we’ll check it against the 1.5 tons.' },
+  { label: 'Yard waste & brush', yards: 15, why: 'Branches, brush, clippings and old fencing. (Dirt isn’t accepted in our containers.)' },
+  { label: 'Small deck or fence', yards: 15, why: 'Lumber and hardware from a small deck or a run of fence fits comfortably.' },
+  { label: 'Small roof (shed, garage, porch)', yards: 15, why: 'Roofing is a weight question, not a space question. A 15 yard fits when the shingles stay near 1.5 tons. Bigger roofs need a 20 or 30.' },
+  { label: 'Kitchen or bathroom remodel', yards: 20, why: 'Enough room for old appliances, countertops and flooring without overflowing.' },
+  { label: 'Multi-room declutter or move', yards: 20, why: 'Clear out several rooms in one go, whether you’re prepping for a move or doing a major spring cleaning.' },
+  { label: 'Office cleanout', yards: 20, why: 'Room for outdated furniture, old paperwork and general clutter.' },
+  { label: 'House roof or siding', yards: 20, why: 'Capacity for shingles, siding and other materials, while still easier to place than a 30.' },
+  { label: 'Major yard cleanup', yards: 20, why: 'Lots of branches, mixed wood and trash? The 20 yard is usually the right call.' },
+  { label: 'Whole-home renovation', yards: 30, why: 'Tear out flooring, replace cabinets and more without running out of space.' },
+  { label: 'Construction job site', yards: 30, why: 'Bulky materials, broken pallets and other large items, in one container.' },
+  { label: 'Demolition (garage, shed, addition)', yards: 30, why: 'The most room for a large amount of demolition debris.' },
+  { label: 'Estate or whole-house cleanout', yards: 30, why: 'Empty entire basements, attics or storage areas in one sweep.' },
+];
+---
+
+<section class:list={['section', tone === 'indigo' ? 'bg-indigo' : 'bg-navy']} id="size-finder">
+  <div class="container-site">
+    <SectionHeading
+      eyebrow="Size finder"
+      heading="Not sure which size you need?"
+      lead="Pick the project that’s closest to yours and we’ll point you to the right dumpster."
+    />
+
+    <div class="mt-12 grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-start" data-size-finder>
+      <fieldset>
+        <legend class="sr-only">What’s your project?</legend>
+        <div class="flex flex-wrap gap-2.5">
+          {
+            projects.map((p) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="project" value={p.yards} data-why={p.why} class="peer sr-only" />
+                <span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[15px] font-medium text-ink transition-colors hover:bg-mist peer-checked:bg-orange peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orange">
+                  {p.label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="mt-6 flex items-start gap-2 text-sm text-white/85">
+          <Icon name="info" class="mt-0.5 size-4 shrink-0 text-orange" />
+          <span>Something else, or a mix? Call <a href={site.phoneHref} class="font-semibold text-white underline">{site.phoneDisplay}</a> and we’ll size it with you. It takes two minutes.</span>
+        </p>
+      </fieldset>
+
+      <div class="lg:sticky lg:top-28" aria-live="polite">
+        <div class="card grid min-h-[260px] place-items-center p-8 text-center" data-finder-empty>
+          <div>
+            <span class="mx-auto grid size-14 place-items-center rounded-full bg-orange text-white"><Icon name="click" class="size-7" /></span>
+            <p class="mt-4 font-display text-2xl font-bold uppercase">Choose a project</p>
+            <p class="mt-1 text-slate">Your recommended size shows up here.</p>
+          </div>
+        </div>
+        {
+          sizes.map((s) => (
+            <div class="card hidden overflow-hidden" data-finder-result={s.yards}>
+              <div class="grid grid-cols-[42%_1fr]">
+                <Img src={s.image} alt="" class="h-full min-h-44 w-full object-cover" widths={[300, 500]} sizes="220px" />
+                <div class="p-5">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-orange-700">We recommend</p>
+                  <p class="mt-1 font-display text-4xl font-extrabold uppercase leading-none">{s.yards} Yard</p>
+                  <p class="mt-2 text-sm text-slate">
+                    From <strong class="text-ink">${s.price}</strong> · {s.tons} tons · 14 days
+                  </p>
+                  <p class="mt-1 text-sm text-slate">About {s.loads}</p>
+                </div>
+              </div>
+              <div class="border-t border-line p-5">
+                <p class="text-[15px]" data-finder-why />
+                <div class="mt-5 grid gap-2.5 sm:grid-cols-2">
+                  <Button action="order" class="w-full">Order a {s.yards} yard</Button>
+                  <Button action="quote" quoteSize={s.yards} variant="outline" class="w-full">Get a quote</Button>
+                </div>
+                <a href={s.href} class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-slate hover:text-ink">
+                  More about the {s.yards} yard <Icon name="arrow" class="size-4" />
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-size-finder]').forEach((root) => {
+    root.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (input.name !== 'project') return;
+      root.querySelector('[data-finder-empty]')?.classList.add('hidden');
+      root.querySelectorAll<HTMLElement>('[data-finder-result]').forEach((panel) => {
+        const match = panel.dataset.finderResult === input.value;
+        panel.classList.toggle('hidden', !match);
+        if (!match) return;
+        panel.querySelector('[data-finder-why]')!.textContent = input.dataset.why ?? '';
+        // On narrow screens the result sits below the list: bring it into view
+        if (matchMedia('(max-width: 1023px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+  });
+</script>

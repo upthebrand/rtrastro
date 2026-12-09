@@ -1,0 +1,101 @@
+---
+/**
+ * Google reviews carousel (replaces the Trustindex widget with static markup).
+ * Reviews live in src/data/reviews.json; the rating and count in src/data/site.ts.
+ * Refresh both from the Google Business Profile from time to time.
+ */
+import Icon from '../Icon.astro';
+import reviews from '../../data/reviews.json';
+import { site } from '../../data/site';
+
+interface Props {
+  heading?: string;
+  eyebrow?: string;
+  tone?: 'navy' | 'indigo';
+}
+const { heading = 'What our customers say', eyebrow = 'Google reviews', tone = 'indigo' } = Astro.props;
+const { google } = site;
+const initials = (n: string) =>
+  n
+    .split(/\s+/)
+    .map((p) => p[0]?.toUpperCase())
+    .slice(0, 2)
+    .join('');
+const tints = ['bg-indigo', 'bg-orange', 'bg-navy', 'bg-sky'];
+---
+
+<section class:list={['section overflow-hidden', tone === 'indigo' ? 'bg-indigo' : 'bg-navy']} data-reviews>
+  <div class="container-site">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="eyebrow mb-3">{eyebrow}</p>
+        <h2 class="display-lg">{heading}</h2>
+        <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-white">
+          <span class="font-display text-3xl font-bold leading-none">{google.rating}</span>
+          <span class="flex text-star" role="img" aria-label={`${google.rating} out of 5 stars`}>
+            {Array.from({ length: 5 }).map(() => <Icon name="star" class="size-5" />)}
+          </span>
+          <span class="text-white/85">from {google.count} reviews on Google</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href={google.reviewsUrl} target="_blank" rel="noopener" class="mr-2 inline-flex items-center gap-2 text-sm font-semibold text-white/90 underline underline-offset-4 hover:text-white">
+          <Icon name="google" class="size-4" /> Read all {google.count} reviews
+        </a>
+        <button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full bg-white shadow-card text-ink hover:bg-orange hover:text-white disabled:opacity-40" disabled data-prev aria-label="Previous reviews">
+          <Icon name="chevron-left" class="size-5" />
+        </button>
+        <button type="button" class="grid size-11 cursor-pointer place-items-center rounded-full bg-white shadow-card text-ink hover:bg-orange hover:text-white disabled:opacity-40" data-next aria-label="Next reviews">
+          <Icon name="chevron-right" class="size-5" />
+        </button>
+      </div>
+    </div>
+
+    <ul class="scrollbar-none -mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-6 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0" data-track aria-label="Customer reviews">
+      {
+        reviews.map((r, i) => (
+          <li class="w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]">
+            <figure class="flex h-full flex-col rounded-2xl bg-white p-6 text-ink shadow-card">
+              <div class="flex text-star" role="img" aria-label="5 out of 5 stars">
+                {Array.from({ length: 5 }).map(() => (
+                  <Icon name="star" class="size-5" />
+                ))}
+              </div>
+              <blockquote class="mt-4 flex-1 text-[16px] leading-relaxed">
+                <p class="line-clamp-[7]">“{r.text}”</p>
+              </blockquote>
+              <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-5">
+                <span class:list={['grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold text-white', tints[i % tints.length]]}>{initials(r.name)}</span>
+                <span class="min-w-0">
+                  <span class="block truncate font-semibold capitalize">{r.name}</span>
+                  <span class="block text-xs text-muted">Google review</span>
+                </span>
+                <Icon name="google" class="ml-auto size-5 shrink-0 text-[#4285f4]" />
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-reviews]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const step = () => (track.firstElementChild as HTMLElement).offsetWidth + 20;
+    const update = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    // Measure once layout has settled, so the check doesn't force an early reflow
+    if (document.readyState === 'complete') update();
+    else addEventListener('load', update, { once: true });
+    addEventListener('resize', update, { passive: true });
+  });
+</script>

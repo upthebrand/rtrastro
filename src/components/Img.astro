@@ -1,0 +1,33 @@
+---
+/**
+ * Optimised image from src/assets/uploads by its WordPress-relative key,
+ * e.g. <Img src="2025/02/20-yard.jpg" alt="…" widths={[400, 800]} />
+ */
+import { Picture } from 'astro:assets';
+import { upload } from '../lib/images';
+
+interface Props {
+  src: string;
+  alt: string;
+  class?: string;
+  widths?: number[];
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const { src, alt, class: className, widths = [480, 800, 1200], sizes = '(min-width: 1024px) 50vw, 100vw', loading = 'lazy', fetchpriority } = Astro.props;
+const image = upload(src);
+const usable = widths.filter((w) => w <= image.width);
+---
+
+<Picture
+  src={image}
+  alt={alt}
+  class={className}
+  widths={usable.length ? usable : [image.width]}
+  sizes={sizes}
+  formats={['avif', 'webp']}
+  loading={loading}
+  fetchpriority={fetchpriority}
+/>

@@ -1,0 +1,34 @@
+---
+import { breadcrumbNode } from '../lib/schema';
+
+interface Props {
+  items: { label: string; href?: string }[];
+  class?: string;
+  tone?: 'dark' | 'light';
+}
+const { items, class: className, tone = 'dark' } = Astro.props;
+const all = [{ label: 'Home', href: '/' }, ...items];
+const schema = { '@context': 'https://schema.org', ...breadcrumbNode(new URL(Astro.url.pathname, Astro.site).href, all) };
+---
+
+<nav aria-label="Breadcrumb" class:list={['text-[13px]', tone === 'dark' ? 'text-white/85' : 'text-muted', className]}>
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {
+      all.map((c, i) => (
+        <li class="flex items-center gap-2">
+          {i > 0 && <span aria-hidden="true" class="opacity-50">/</span>}
+          {c.href && i < all.length - 1 ? (
+            <a href={c.href} class:list={['transition-colors', tone === 'dark' ? 'hover:text-white' : 'hover:text-ink']}>
+              {c.label}
+            </a>
+          ) : (
+            <span aria-current="page" class:list={['line-clamp-1', tone === 'dark' ? 'text-white/90' : 'text-ink']}>
+              {c.label}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

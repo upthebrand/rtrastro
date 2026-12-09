@@ -1,0 +1,28 @@
+---
+/** Fixed bottom bar on phones: the three things visitors come to do. */
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+
+<nav
+  aria-label="Quick actions"
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink/95 px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+>
+  <ul class="grid grid-cols-[1fr_1fr_1.35fr] gap-2">
+    <li>
+      <a href={site.phoneHref} class="flex h-12 items-center justify-center gap-1.5 rounded-lg bg-white/10 text-[15px] font-semibold text-white">
+        <Icon name="phone" class="size-4 text-orange" /> Call
+      </a>
+    </li>
+    <li>
+      <a href="#request-a-quote" class="flex h-12 items-center justify-center gap-1.5 rounded-lg bg-white/10 text-[15px] font-semibold text-white">
+        <Icon name="quote" class="size-4 text-orange" /> Quote
+      </a>
+    </li>
+    <li>
+      <button type="button" class="booking-track flex h-12 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-orange text-[15px] font-semibold text-white">
+        <Icon name="truck" class="size-4" /> Order Online
+      </button>
+    </li>
+  </ul>
+</nav>

@@ -1,0 +1,96 @@
+---
+/** Side-by-side size comparison cards. */
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import Img from '../Img.astro';
+import SectionHeading from './SectionHeading.astro';
+import { sizes } from '../../data/sizes';
+
+interface Props {
+  heading?: string;
+  eyebrow?: string | null;
+  lead?: string;
+  /** Hide a size (e.g. on that size's own page) */
+  exclude?: number;
+  tone?: 'navy' | 'indigo';
+  id?: string;
+}
+const {
+  heading = 'Pick the right dumpster for the job',
+  eyebrow = 'Dumpster sizes & pricing',
+  lead = 'Flat, upfront prices. Every rental includes delivery, pickup, 14 days on site and a set weight allowance.',
+  exclude,
+  tone = 'indigo',
+  id,
+} = Astro.props;
+const list = sizes.filter((s) => s.yards !== exclude);
+---
+
+<section id={id} class:list={['section', tone === 'indigo' ? 'bg-indigo' : 'bg-navy']}>
+  <div class="container-site">
+    <SectionHeading eyebrow={eyebrow} heading={heading} lead={lead} />
+
+    <div class:list={['mt-12 grid gap-6', list.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2 max-w-4xl mx-auto']}>
+      {
+        list.map((s) => (
+          <article class="card group flex flex-col overflow-hidden transition-shadow hover:shadow-lift">
+            <a href={s.href} class="relative block overflow-hidden bg-mist" tabindex="-1" aria-hidden="true">
+              <Img src={s.image} alt="" class="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" widths={[400, 700]} sizes="(min-width: 1024px) 380px, 100vw" />
+              <span class="absolute left-4 top-4 rounded-md bg-indigo/90 px-2.5 py-1 font-display text-sm font-bold uppercase tracking-wide text-white backdrop-blur">
+                {s.loads}
+              </span>
+            </a>
+            <div class="@container flex flex-1 flex-col p-6 md:p-7">
+              <div class="flex items-end justify-between gap-4">
+                <h3 class="font-display text-[2rem] font-extrabold uppercase leading-none">
+                  <a href={s.href} class="hover:text-orange">{s.yards} Yard</a>
+                </h3>
+                <p class="text-right leading-none">
+                  <span class="block text-[11px] font-semibold uppercase tracking-wider text-muted">Starting at</span>
+                  <span class="font-display text-[2.4rem] font-extrabold text-orange">${s.price}</span>
+                </p>
+              </div>
+              <p class="mt-3 text-[15px] text-slate">{s.summary}.</p>
+
+              <dl class="mt-5 grid grid-cols-[1fr_1fr_1.3fr] divide-x divide-line rounded-xl bg-mist py-3 text-center ring-1 ring-line @max-[18rem]:text-[15px]">
+                <div class="px-1.5">
+                  <dt class="text-[11px] font-semibold uppercase tracking-wider text-muted">Weight</dt>
+                  <dd class="mt-0.5 whitespace-nowrap font-semibold">{s.tons} tons</dd>
+                </div>
+                <div class="px-1.5">
+                  <dt class="text-[11px] font-semibold uppercase tracking-wider text-muted">Rental</dt>
+                  <dd class="mt-0.5 font-semibold">14 days</dd>
+                </div>
+                <div class="px-1.5">
+                  <dt class="text-[11px] font-semibold uppercase tracking-wider text-muted">L×W×H</dt>
+                  <dd class="mt-0.5 whitespace-nowrap font-semibold">{s.dimsShort.replace(' ft', '').replaceAll(' ', '')}<span class="text-xs font-normal text-muted"> ft</span></dd>
+                </div>
+              </dl>
+
+              <ul class="check-list mt-6 grid gap-2.5 text-[15px]">
+                {s.goodFor.map((g) => (
+                  <li>{g}</li>
+                ))}
+              </ul>
+
+              <div class="mt-auto grid gap-2.5 pt-7">
+                <div class="grid gap-2.5 @[18rem]:grid-cols-[1.4fr_1fr]">
+                  <Button action="order" class="w-full" aria-label={`Order a ${s.yards}-yard dumpster online`}>
+                    Order a {s.yards} yard
+                  </Button>
+                  <Button action="quote" quoteSize={s.yards} variant="outline" class="w-full" aria-label={`Get a quote for a ${s.yards}-yard dumpster`}>
+                    Get a quote
+                  </Button>
+                </div>
+                <a href={s.href} class="inline-flex items-center justify-center gap-1.5 py-1.5 text-sm font-semibold text-slate hover:text-ink">
+                  {s.yards} yard dumpster rental <Icon name="arrow" class="size-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <slot />
+  </div>
+</section>
