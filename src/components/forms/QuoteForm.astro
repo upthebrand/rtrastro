@@ -23,7 +23,7 @@ const sizeOptions = [
         sizeOptions.map((o, i) => (
           <label class="relative cursor-pointer">
             <input type="radio" name="size" value={o.value} class="peer sr-only" checked={i === sizeOptions.length - 1} data-yards={o.yards} />
-            <span class="block rounded-lg px-3 py-2.5 text-center bg-white/5 ring-1 ring-inset ring-white/40 transition-colors hover:bg-white/10 peer-checked:bg-orange peer-checked:ring-2 peer-checked:ring-orange peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orange">
+            <span class="block rounded-lg px-3 py-2.5 text-center bg-white/5 ring-1 ring-inset ring-white/40 transition-colors hover:bg-white/10 peer-checked:bg-orange peer-checked:hover:bg-orange-dark peer-checked:ring-2 peer-checked:ring-orange peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orange">
               <span class="block font-display text-xl font-bold uppercase leading-tight">{o.title}</span>
               <span class="block text-xs opacity-80">{o.sub}</span>
             </span>

@@ -49,7 +49,7 @@ const projects: { label: string; yards: 15 | 20 | 30; why: string }[] = [
             projects.map((p) => (
               <label class="cursor-pointer">
                 <input type="radio" name="project" value={p.yards} data-why={p.why} class="peer sr-only" />
-                <span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[15px] font-medium text-ink transition-colors hover:bg-mist peer-checked:bg-orange peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orange">
+                <span class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[15px] font-medium text-ink transition-colors hover:bg-mist peer-checked:bg-orange peer-checked:text-white peer-checked:hover:bg-orange-dark peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-orange">
                   {p.label}
                 </span>
               </label>
